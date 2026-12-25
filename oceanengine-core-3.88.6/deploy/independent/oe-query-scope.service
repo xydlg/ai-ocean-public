@@ -1,0 +1,22 @@
+[Unit]
+Description=Validate and publish submitted reporting account intervals
+
+[Service]
+Type=oneshot
+User=root
+Group=oe-router
+UMask=0077
+ExecStart=/usr/bin/python3 -ISB /opt/oceanengine-core/independent-current/deploy/independent/report_scope.py --input /var/lib/oceanengine-query/roster-inbox/accounts.json --output /var/lib/oceanengine-query/scope/accounts.json
+TimeoutStartSec=10
+ProtectHome=yes
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/oceanengine-query/roster-inbox
+ReadWritePaths=/var/lib/oceanengine-query/scope
+InaccessiblePaths=-/etc/ads-daily -/var/lib/ads-daily -/etc/oceanengine-core -/var/lib/private -/var/backups
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=128M
+LimitCORE=0

@@ -1,0 +1,29 @@
+[Unit]
+Description=Ocean Engine Orgbravo report and control access projection
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+DynamicUser=yes
+EnvironmentFile=/etc/oceanengine-core/orgbravo/app.env
+LoadCredential=source:/var/lib/oe-auth-orgbravo/.delivery/current.json
+StandardInput=socket
+StandardOutput=inherit
+StandardError=null
+ExecStart=/usr/bin/python3 -ISB /opt/oceanengine-core/company-current/deploy/project_grant.py orgbravo core
+TimeoutStartSec=3s
+RuntimeMaxSec=3s
+TimeoutStopSec=1s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+InaccessiblePaths=-/etc/ads-daily -/var/lib/ads-daily -/etc/oceanengine-core -/var/lib/private
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=48M
+TasksMax=2

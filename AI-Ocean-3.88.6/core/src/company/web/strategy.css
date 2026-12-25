@@ -1,0 +1,57 @@
+.strategy {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  margin-block: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.strategy .record-heading .muted { margin-left: auto; font-size: 12px; }
+.strategy-choice { display: grid; gap: 2px; }
+.strategy > .strategy-choice strong { color: var(--accent-dark); font-size: 15px; }
+.strategy-choice .muted, .strategy .form-message { font-size: 12px; }
+.strategy-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--subtle);
+}
+.strategy-facts dt { color: var(--muted); font-size: 12px; }
+.strategy-facts dd { font-weight: 600; }
+.strategy-table { width: 100%; table-layout: fixed; }
+.strategy-table thead, .strategy-table :is(th, td):first-child { position: static; }
+.strategy-table :is(th, td) {
+  padding: 5px 7px;
+  white-space: normal;
+  text-align: right;
+  vertical-align: middle;
+  border-color: var(--line);
+}
+.strategy-table th:first-child { border-right: 0; text-align: left; }
+.strategy-table :is(thead, .strategy-caption tr) { --row-bg: var(--blue-wash); color: var(--accent-dark); }
+.strategy-table tbody tr { --row-bg: var(--surface); }
+.strategy-table td[colspan] { color: var(--muted); }
+.strategy-risk { padding: 7px 9px; background: var(--subtle); border-radius: 6px; }
+.strategy-risk p + p { margin-top: 3px; }
+.strategy-simulation { display: grid; gap: 3px; padding: 8px 10px; background: var(--blue-wash); border-radius: 6px; }
+.strategy-simulation strong { color: var(--accent-dark); }
+.strategy-simulation .muted { font-size: 12px; }
+.strategy-alternatives summary { color: var(--accent-dark); cursor: pointer; font-weight: 650; }
+.strategy-alternatives .strategy-choice { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.strategy-approval { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.strategy-approval span { flex: 1 1 225px; color: var(--amber); }
+@container (max-width: 490px) {
+  .strategy .record-heading .muted { margin-left: 0; }
+  .strategy-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strategy-table { font-size: 12px; }
+  .strategy-table :is(th, td) { padding: 5px 2px; }
+  .strategy-table th { text-wrap: balance; }
+  .strategy-table thead th:first-child { width: 29%; }
+  .strategy-table thead th:nth-child(3) { width: 21%; }
+  .strategy-approval .button { flex: 1 1 auto; }
+}

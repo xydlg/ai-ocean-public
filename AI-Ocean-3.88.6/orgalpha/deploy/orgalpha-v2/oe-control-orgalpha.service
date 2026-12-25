@@ -1,0 +1,38 @@
+[Unit]
+Description=Orgalpha AI Ocean local gateway
+Wants=network-online.target oe-core-grant-orgalpha.socket
+After=network-online.target oe-core-grant-orgalpha.socket
+
+[Service]
+Type=exec
+User=oe-report-orgalpha
+Group=ai-orgalpha
+SupplementaryGroups=oe-router
+EnvironmentFile=/etc/oceanengine-core/orgalpha/app.env
+Environment=OE_CONTROL_ENABLE=0
+WorkingDirectory=/opt/ai-ocean-orgalpha-v2/reader
+LoadCredential=collection.json:/etc/oceanengine-core/orgalpha/collection.json
+RuntimeDirectory=oe-control-orgalpha
+RuntimeDirectoryMode=0710
+StateDirectory=oe-control-orgalpha
+StateDirectoryMode=0700
+ExecStart=/opt/ai-ocean-orgalpha-v2/runtime/v24.24.0/bin/node src/orgalpha/read-service.mjs
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/etc/ads-daily -/var/lib/ai-ocean-orgalpha-v2 -/var/lib/ai-ocean-orgbravo-v2 -/run/oe-core-grant-orgbravo.sock -/run/oe-control-orgbravo -/var/lib/oe-control-orgbravo
+CapabilityBoundingSet=
+LimitCORE=0
+[Install]
+WantedBy=multi-user.target

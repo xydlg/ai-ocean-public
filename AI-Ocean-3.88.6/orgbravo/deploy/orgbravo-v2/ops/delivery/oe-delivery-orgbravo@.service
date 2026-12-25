@@ -1,0 +1,30 @@
+[Unit]
+Description=Project the local Orgbravo access token for a single center request
+CollectMode=inactive-or-failed
+ConditionPathExists=!/etc/oceanengine-core/orgbravo/owns-renewal
+ConditionPathExists=!/etc/oceanengine-core/orgbravo/gateway-enabled
+
+[Service]
+Type=exec
+DynamicUser=yes
+LoadCredential=orgbravo:/etc/ads-daily/private/orgbravo-token.json
+StandardInput=socket
+StandardOutput=inherit
+StandardError=null
+ExecStart=/usr/bin/python3 -ISB /opt/ai-ocean-orgbravo-v2/ops/delivery/access.py
+TimeoutStartSec=3s
+RuntimeMaxSec=3s
+TimeoutStopSec=1s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateDevices=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+InaccessiblePaths=-/etc/ads-daily -/var/lib/ads-daily -/etc/ai-ocean-orgbravo-v2 -/var/lib/ai-ocean-orgbravo-v2 -/etc/oceanengine-core -/etc/orgalpha-video
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=32M
+TasksMax=2

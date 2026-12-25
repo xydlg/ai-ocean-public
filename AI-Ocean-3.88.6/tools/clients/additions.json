@@ -1,0 +1,4 @@
+{
+  "orgbravo": ["control-capacity.mjs", "request-trace.mjs"],
+  "orgalpha": ["control-capacity.mjs", "request-trace.mjs"]
+}

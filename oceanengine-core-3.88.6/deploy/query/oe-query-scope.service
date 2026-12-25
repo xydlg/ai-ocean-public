@@ -1,0 +1,18 @@
+[Unit]
+Description=Publish the reporting account scope without names or report data
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /opt/oceanengine-core/company-current/deploy/scope.py --roster-user ads-daily --output /var/lib/oceanengine-query/scope/accounts.json
+TimeoutStartSec=12
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/oceanengine-query/scope
+ReadOnlyPaths=/var/lib/ads-daily
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/etc/ads-daily/private -/var/backups
+MemoryMax=128M

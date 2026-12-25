@@ -1,0 +1,7 @@
+{
+  "directory": "/var/lib/ai-ocean-orgalpha-v2",
+  "port": 4339,
+  "intervalMs": 1000,
+  "devices": [],
+  "spiTasks": []
+}

@@ -1,0 +1,34 @@
+[Unit]
+Description=AI-Ocean Orgbravo live room reader
+Wants=network-online.target oe-delivery-orgbravo.socket
+After=network-online.target oe-delivery-orgbravo.socket
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+User=oe-q-orgbravo
+Group=oe-q-orgbravo
+DynamicUser=no
+ExecStart=/usr/bin/python3 -IB /opt/ai-ocean-collector/deploy/live-room-reader/provider.py orgbravo
+StandardInput=socket
+StandardOutput=inherit
+StandardError=null
+TimeoutStartSec=3s
+RuntimeMaxSec=16s
+TimeoutStopSec=1s
+UMask=0077
+ProtectProc=invisible
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/etc/oceanengine-core -/etc/ai-ocean-collector -/run/credentials -/run/ai-ocean-collector -/var/lib/private -/var/lib/ai-ocean-collector -/var/lib/oceanengine-query -/run/oe-delivery-orgalpha.sock
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+SystemCallFilter=~@debug @mount
+LimitCORE=0
+LimitNOFILE=64
+MemoryMax=96M
+TasksMax=4

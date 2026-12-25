@@ -1,0 +1,85 @@
+# Include inside the existing center.example.invalid HTTPS server on port 443.
+# Use nginx 1.24 or newer so $http_* includes repeated request fields.
+# Keep underscores_in_headers off on the server. Check server-level rewrites,
+# custom error handlers and debug logging, which can run before this location.
+location ^~ /ai-ocean-share/device/ {
+    # The outer prefix has no proxy_pass, preventing nginx from redirecting the
+    # site's bare /ai-ocean-share/device path to the device location.
+    location /ai-ocean-share/device/ {
+        access_log off;
+        error_log /dev/null crit;
+
+        if ($scheme != https) {
+            return 421;
+        }
+        if ($server_port != 443) {
+            return 421;
+        }
+        if ($http_host !~ "^center[.]example[.]invalid(:443)?$") {
+            return 421;
+        }
+        # Match the raw URI before proxy_pass substitutes the normalized path.
+        # A bare trailing question mark would be lost when nginx appends args.
+        if ($request_uri !~ "^/ai-ocean-share/device/([a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*)?([?][^#]+)?$") {
+            return 404;
+        }
+        # Reject encoded bodies and replayable TLS early data before forwarding.
+        if ($http_content_encoding != "") {
+            return 415;
+        }
+        if ($ssl_early_data = "1") {
+            return 425;
+        }
+
+        # Reject Connection extensions that could nominate a forwarded header.
+        if ($http_connection !~* "^([[:blank:]]*(close|keep-alive)[[:blank:]]*(,[[:blank:]]*(close|keep-alive)[[:blank:]]*)*)?$") {
+            return 400;
+        }
+
+        auth_basic off;
+        auth_request off;
+        client_max_body_size 32k;
+        client_body_buffer_size 32k;
+        client_body_in_file_only off;
+
+        # Forward OPTIONS unchanged so the gateway supplies the CORS response.
+        proxy_pass http://127.0.0.1:44319/device/;
+        proxy_http_version 1.1;
+        proxy_method $request_method;
+        proxy_pass_request_body on;
+        proxy_pass_request_headers off;
+        proxy_set_header Host "center.example.invalid";
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-AI-Ocean-Client $http_x_ai_ocean_client;
+        proxy_set_header X-CSRF-Token $http_x_csrf_token;
+        proxy_set_header If-None-Match $http_if_none_match;
+        proxy_set_header X-AI-Ocean-History $http_x_ai_ocean_history;
+        proxy_set_header Content-Type $content_type;
+        proxy_set_header Access-Control-Request-Method $http_access_control_request_method;
+        proxy_set_header Access-Control-Request-Headers $http_access_control_request_headers;
+        proxy_set_header Access-Control-Request-Private-Network $http_access_control_request_private_network;
+
+        proxy_hide_header Set-Cookie;
+        proxy_hide_header Set-Cookie2;
+        # Define the pass list here so an inherited exception cannot pass cookies.
+        proxy_pass_header Content-Type;
+
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_cache off;
+        proxy_store off;
+        proxy_next_upstream off;
+        proxy_intercept_errors off;
+        proxy_redirect off;
+        proxy_ignore_headers X-Accel-Redirect X-Accel-Buffering;
+
+        # Replace inherited add_header rules here. Gateway CORS headers pass through.
+        expires off;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+    }
+}

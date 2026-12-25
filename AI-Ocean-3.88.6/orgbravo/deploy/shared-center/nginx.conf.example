@@ -1,0 +1,76 @@
+# Local test browser site (including /join) for https://ai-ocean-browser.example.test:44318.
+# Include in the http context as a named HTTPS virtual host. Use a dedicated
+# hostname and certificate. Cookie scope is independent of the listening port.
+# For production, include only the shared device-path fragment in its existing site.
+# Replace the example hostname in server_name, the TLS paths, both authority
+# checks, and the upstream Host. Set the browser gateway Origin to match.
+# Use nginx 1.24 or newer so $http_* includes repeated header fields in the
+# checks below. Review inherited http-level rules, especially custom logging
+# or debug_connection, authentication, rewrites, error_page and headers.
+# Use the browser gateway's own loopback tunnel (44320 in this example).
+server {
+    listen 127.0.0.1:44318 ssl;
+    server_name ai-ocean-browser.example.test;
+    ssl_certificate /REPLACE_ME/ai-ocean-browser.example.test/fullchain.pem;
+    ssl_certificate_key /REPLACE_ME/ai-ocean-browser.example.test/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Redemption and authenticated browser requests carry credentials.
+    access_log off;
+    error_log /dev/null crit;
+    ignore_invalid_headers on;
+    underscores_in_headers off;
+
+    if ($ssl_server_name !~* "^ai-ocean-browser[.]example[.]test$") {
+        return 421;
+    }
+    if ($http_host !~* "^ai-ocean-browser[.]example[.]test:44318$") {
+        return 421;
+    }
+
+    # Accept ordinary connection controls only. An extension could nominate an
+    # allowed end-to-end header as hop-by-hop and must never reach the gateway.
+    if ($http_connection !~* "^([[:blank:]]*(close|keep-alive)[[:blank:]]*(,[[:blank:]]*(close|keep-alive)[[:blank:]]*)*)?$") {
+        return 400;
+    }
+
+    client_max_body_size 32k;
+    client_body_buffer_size 32k;
+    client_body_in_file_only off;
+
+    location ^~ /device/ {
+        return 404;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:44320;
+        proxy_http_version 1.1;
+        proxy_pass_request_body on;
+        proxy_pass_request_headers off;
+        proxy_set_header Host "ai-ocean-browser.example.test:44318";
+        proxy_set_header Connection "";
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Content-Type $content_type;
+        proxy_set_header X-CSRF-Token $http_x_csrf_token;
+        proxy_set_header Sec-Fetch-Site $http_sec_fetch_site;
+        proxy_set_header Sec-Fetch-Mode $http_sec_fetch_mode;
+        proxy_set_header Sec-Fetch-Dest $http_sec_fetch_dest;
+        proxy_set_header Sec-Fetch-User $http_sec_fetch_user;
+        proxy_set_header Sec-Fetch-Storage-Access $http_sec_fetch_storage_access;
+        proxy_set_header If-None-Match $http_if_none_match;
+        proxy_set_header X-AI-Ocean-History $http_x_ai_ocean_history;
+
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_max_temp_file_size 0;
+        proxy_cache off;
+        proxy_store off;
+        proxy_next_upstream off;
+        proxy_intercept_errors off;
+        proxy_redirect off;
+        proxy_cookie_domain off;
+        proxy_cookie_path off;
+        proxy_cookie_flags off;
+    }
+}

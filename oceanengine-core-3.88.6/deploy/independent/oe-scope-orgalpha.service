@@ -1,0 +1,27 @@
+[Unit]
+Description=发布企业甲独立采集名单
+
+[Service]
+Type=oneshot
+User=oe-report-orgalpha
+Group=oe-report-orgalpha
+LoadCredential=collection.json:/etc/oceanengine-core/orgalpha/collection.json
+WorkingDirectory=/opt/oceanengine-core/independent-current
+ExecStart=/opt/oceanengine-core/runtime/bin/node /opt/oceanengine-core/independent-current/orgalpha-runtime/publish-scope.mjs
+UMask=0077
+RuntimeDirectory=oe-scope-orgalpha
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=12
+ProtectHome=yes
+ProtectProc=invisible
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/run/oe-core-grant-orgalpha.sock -/run/oe-core-grant-orgbravo.sock
+MemoryMax=128M
+LimitCORE=0

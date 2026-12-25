@@ -1,0 +1,10 @@
+[Unit]
+Description=Check AI-Ocean Orgbravo center every two minutes
+
+[Timer]
+OnActiveSec=3min
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

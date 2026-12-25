@@ -1,0 +1,24 @@
+[Unit]
+Description=Ocean Engine OAuth callback
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=oe-oauth
+StateDirectory=oceanengine-oauth
+StateDirectoryMode=0700
+EnvironmentFile=/etc/oceanengine-oauth/app.env
+ExecStart=/usr/bin/node /opt/oceanengine-oauth/callback.mjs
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target

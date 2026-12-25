@@ -1,0 +1,32 @@
+[Unit]
+Description=AI Ocean enterprise directory and read-only authorization discovery
+After=network-online.target
+ConditionPathExists=/var/lib/ai-ocean-discovery/budget.json
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ai-ocean-discovery/current
+ExecStart=/usr/bin/python3 -IB sync.py refresh
+TimeoutStartSec=55
+UMask=0077
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=10
+CPUQuota=25%
+MemoryMax=192M
+TasksMax=32
+LimitCORE=0
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_SETGID CAP_SETUID
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/oe-auth-orgbravo -/var/lib/oe-auth-orgalpha -/etc/ai-ocean-orgbravo-v2 -/etc/ai-ocean-orgalpha-v2
+ReadWritePaths=/var/lib/ai-ocean-discovery /var/lib/ai-ocean-discovery-orgbravo /var/lib/ai-ocean-discovery-orgalpha

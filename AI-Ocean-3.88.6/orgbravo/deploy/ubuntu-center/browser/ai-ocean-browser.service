@@ -1,0 +1,28 @@
+[Unit]
+Description=AI-Ocean 1.01 private Chromium
+After=network-online.target
+
+[Service]
+Type=exec
+User=ai-ocean-center
+Group=ai-ocean-center
+WorkingDirectory=/opt/ai-ocean-center/current
+Environment=HOME=/var/lib/ai-ocean-center
+Environment=PATH=/opt/ai-ocean-center/node/bin:/usr/bin:/bin
+Environment=AI_OCEAN_BROWSER_DIR=/var/lib/ai-ocean-center/browser
+Environment=AI_OCEAN_BROWSER_PLAYWRIGHT=/opt/ai-ocean-center/browser-runtime/node_modules/playwright
+StateDirectory=ai-ocean-center
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/ai-ocean-center/node/bin/node /opt/ai-ocean-center/current/deploy/ubuntu-center/browser/service.mjs serve
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

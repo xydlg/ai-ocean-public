@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI-Ocean 1.01 · 投放工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至工作台</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <strong>AI-Ocean</strong>
+        <small>1.01</small>
+      </div>
+      <nav class="page-nav" aria-label="主导航">
+        <a href="/" aria-current="page">投放工作台</a>
+      </nav>
+      <div class="bar-actions">
+        <button type="button" id="open-commands" aria-haspopup="dialog" aria-controls="command-dialog" aria-keyshortcuts="Meta+K Control+K">指令 <kbd id="command-shortcut" aria-hidden="true"></kbd></button>
+        <button type="button" id="connect" disabled>连接 ChatGPT</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1" aria-labelledby="workbench-title">
+    <h1 id="workbench-title" class="visually-hidden">投放工作台</h1>
+    <div class="workbench-toolbar">
+      <div class="tabs" role="tablist" aria-label="工作台视图">
+        <button type="button" id="tab-board" role="tab" aria-selected="true" aria-controls="board">主播消耗中台</button>
+        <button type="button" id="tab-mapping" role="tab" aria-selected="false" aria-controls="mapping" tabindex="-1">主播与广告户</button>
+        <button type="button" id="tab-today-live-rooms" role="tab" aria-selected="false" aria-controls="today-live-rooms" tabindex="-1">今日直播场次</button>
+      </div>
+      <p id="stat-date">北京时间</p>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <p class="notice warning" id="connection-error" hidden></p>
+    <div class="notice warning offline" id="offline" hidden>
+      <span id="offline-text" role="status"></span>
+      <button type="button" id="retry">重试连接</button>
+    </div>
+    <section id="board" role="tabpanel" aria-labelledby="tab-board">
+      <div id="board-filters" class="board-filters" role="search" aria-label="筛选主播" hidden>
+        <label class="board-query" for="board-search"><span>查找主播</span>
+          <input id="board-search" type="search" placeholder="主播名、抖音号或广告户" autocomplete="off" aria-controls="anchor-rows">
+        </label>
+        <label for="board-filter"><span>显示范围</span>
+          <select id="board-filter" aria-controls="anchor-rows">
+            <option value="all">全部主播</option>
+            <option value="active">有进行中场次</option>
+            <option value="issues">取数异常</option>
+            <option value="unbound">未绑定广告户</option>
+          </select>
+        </label>
+        <button type="button" id="clear-board-filters" class="compact" hidden>清除筛选</button>
+        <p id="board-result-count" class="meta" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="roster panel" id="roster" hidden>
+        <div class="roster-head line" aria-hidden="true">
+          <span>主播</span><span>直播场次</span><span>今日消耗</span><span>本场总消耗</span>
+          <span>投放单元</span><span>本场总出单</span><span>每单成本</span><span>取数状态</span><span>AI</span>
+        </div>
+        <div id="anchor-rows"></div>
+      </div>
+      <div class="panel empty" id="board-empty">
+        <p id="board-empty-text" role="status">正在读取主播…</p>
+        <button type="button" class="primary" id="open-mapping" hidden>绑定广告户</button>
+      </div>
+    </section>
+    <section id="mapping" role="tabpanel" aria-labelledby="tab-mapping" hidden>
+      <div class="row mapping-heading">
+        <h2>主播与广告户</h2>
+        <div class="row">
+          <button type="button" id="load-accounts" disabled>刷新账户列表</button>
+          <button type="button" class="primary" id="add-anchor" disabled>添加主播</button>
+        </div>
+      </div>
+      <p class="notice warning" id="directory-errors" hidden></p>
+      <div class="notice binding-feedback" id="binding-feedback" hidden>
+        <span id="binding-feedback-text" role="status"></span>
+        <button type="button" id="restore-editor" class="compact" hidden>恢复草稿</button>
+      </div>
+      <form id="anchor-form" class="panel editor" hidden>
+        <h3 id="editor-title">添加主播</h3>
+        <label for="anchor-name">主播名称</label>
+        <input type="text" id="anchor-name" name="name" autocomplete="off" required>
+        <fieldset>
+          <legend>抖音号目录</legend>
+          <div class="row douyin-search">
+            <div>
+              <label for="douyin-search">搜索抖音号</label>
+              <input type="search" id="douyin-search" placeholder="抖音昵称或抖音号" autocomplete="off" aria-controls="douyin-results">
+            </div>
+            <div class="douyin-filter">
+              <label for="douyin-company">企业</label>
+              <select id="douyin-company" aria-controls="douyin-results">
+                <option value="all">全部企业</option>
+                <option value="orgalpha">企业甲</option>
+                <option value="orgbravo">企业乙</option>
+              </select>
+            </div>
+            <button type="button" id="refresh-douyin">更新全部企业目录</button>
+            <button type="button" id="reload-douyin" hidden>重读缓存</button>
+          </div>
+          <p class="meta" id="douyin-directory-status" role="status" hidden></p>
+          <p class="warning meta" id="douyin-refresh-status" role="status" hidden></p>
+          <div id="douyin-results" class="douyin-results"></div>
+        </fieldset>
+        <label for="douyin-handle">直播间抖音号</label>
+        <input type="text" id="douyin-handle" autocomplete="off" spellcheck="false" aria-describedby="douyin-handle-hint douyin-handle-company">
+        <p id="douyin-handle-hint" class="muted"></p>
+        <p id="douyin-handle-company" class="meta" hidden></p>
+        <p id="douyin-handle-owner" class="warning" role="status" hidden></p>
+        <fieldset>
+          <legend>绑定广告户 <small id="selected-account-count" role="status"></small></legend>
+          <p id="mapping-hint" class="muted">一个主播可以绑定多个户。一个户只能归属一个主播。</p>
+          <section id="douyin-accounts" class="binding-group" aria-labelledby="douyin-accounts-title" hidden>
+            <h4 id="douyin-accounts-title">平台授权广告户</h4>
+            <p class="meta" id="douyin-account-status" role="status"></p>
+            <div id="douyin-account-options" class="account-options" hidden></div>
+          </section>
+          <section id="workspace-accounts" class="binding-group" aria-labelledby="workspace-accounts-title" hidden>
+            <h4 id="workspace-accounts-title">工作台绑定广告户</h4>
+            <div id="workspace-account-options" class="account-options"></div>
+          </section>
+          <label for="account-search">搜索账户</label>
+          <input type="search" id="account-search" placeholder="账户名称或户号" autocomplete="off">
+          <div id="account-options" class="account-options"></div>
+          <button type="button" class="compact" id="more-binding-accounts" hidden>显示更多账户</button>
+        </fieldset>
+        <div id="douyin-handle-candidates" hidden>
+          <label for="douyin-handle-choice">广告户返回的候选抖音号</label>
+          <select id="douyin-handle-choice" aria-describedby="douyin-choice-source"></select>
+          <p class="meta" id="douyin-choice-source" hidden></p>
+        </div>
+        <p id="draft-account-error" class="warning" role="status" hidden></p>
+        <p id="editor-error" class="warning" role="alert" hidden></p>
+        <div class="row editor-actions">
+          <button type="button" id="reload-editor" hidden>重新载入</button>
+          <button type="button" id="cancel-editor">取消</button>
+          <button type="submit" class="primary" id="save-anchor">保存</button>
+        </div>
+      </form>
+      <div class="panel" id="mapping-list"></div>
+    </section>
+    <section id="today-live-rooms" role="tabpanel" aria-labelledby="tab-today-live-rooms" tabindex="0" hidden>
+      <div class="today-live-heading">
+        <h2>今日直播场次</h2>
+        <fieldset class="today-live-companies" id="today-live-companies">
+          <legend class="visually-hidden">企业</legend>
+          <label><input class="visually-hidden" type="radio" name="today-live-company" value="orgalpha" checked><span>企业甲</span></label>
+          <label><input class="visually-hidden" type="radio" name="today-live-company" value="orgbravo"><span>企业乙</span></label>
+        </fieldset>
+        <button type="button" id="refresh-today-live-rooms" disabled>刷新场次</button>
+        <div id="today-live-coverage" class="meta"></div>
+      </div>
+      <p id="today-live-status" class="notice" role="status" hidden></p>
+      <div class="today-live-groups" id="today-live-groups"></div>
+    </section>
+  </main>
+  <dialog id="today-room-binding-dialog" aria-labelledby="today-room-binding-title" aria-describedby="today-room-binding-room">
+    <form id="today-room-binding-form" class="editor">
+      <h2 id="today-room-binding-title">加入主播消耗中台</h2>
+      <p id="today-room-binding-room" class="meta"></p>
+      <label id="today-room-binding-name-label">主播名称</label>
+      <input type="text" id="today-room-binding-name" autocomplete="off" maxlength="120" required disabled>
+      <fieldset id="today-room-binding-scope" hidden>
+        <legend>监控广告户</legend>
+        <p id="today-room-binding-directory" class="meta warning" role="status" hidden></p>
+        <p id="today-room-binding-live" class="meta" role="status" hidden></p>
+        <div id="today-room-binding-accounts" class="account-options"></div>
+      </fieldset>
+      <p id="today-room-binding-status" class="meta" role="status" hidden></p>
+      <p id="today-room-binding-error" class="warning" role="alert" hidden></p>
+      <div class="row editor-actions">
+        <button type="button" id="reload-today-room-binding" hidden>重新读取</button>
+        <button type="button" id="discard-today-room-binding-choices" hidden>清除失效勾选</button>
+        <button type="button" id="cancel-today-room-binding" autofocus>取消</button>
+        <button type="submit" id="save-today-room-binding" class="primary" disabled>保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="command-dialog" aria-labelledby="command-title">
+    <div class="command-heading">
+      <h2 id="command-title">工作台指令</h2>
+      <button type="button" id="close-commands" class="compact">关闭</button>
+    </div>
+    <div class="command-search">
+      <label class="visually-hidden" for="command-query">搜索指令、主播或广告户</label>
+      <input type="text" id="command-query" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="command-options" placeholder="搜索指令、主播或广告户" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="command-options" role="listbox" aria-label="可用指令"></div>
+    <p id="command-empty" role="status" hidden>没有匹配的指令。试试主播名、户号或「绑定」。</p>
+    <p class="command-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> 选择　<kbd>Enter</kbd> 打开　<kbd>Esc</kbd> 关闭</p>
+  </dialog>
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <form id="end-form" class="editor">
+      <h2 id="end-title">补登实际下播时间</h2>
+      <p class="muted" id="end-scope"></p>
+      <label for="end-at">实际下播时间（北京时间）</label>
+      <input type="datetime-local" step="1" id="end-at" required>
+      <p id="end-error" class="warning" role="alert" hidden></p>
+      <div class="row editor-actions"><button type="button" id="cancel-end">取消</button>
+        <button type="submit" class="primary" id="apply-end">保存下播时间</button></div>
+    </form>
+  </dialog>
+  <dialog id="managed-dialog" aria-labelledby="managed-title">
+    <form id="managed-form" class="editor">
+      <h2 id="managed-title">本场托管条件</h2>
+      <p class="muted" id="managed-scope"></p>
+      <div id="managed-account-field">
+        <label for="managed-ad-account">本场托管广告户</label>
+        <select id="managed-ad-account"></select>
+      </div>
+      <div id="managed-limits">
+        <label for="managed-target">目标实单成本（元 / 单）</label>
+        <input type="number" id="managed-target" min="0.01" step="0.01" inputmode="decimal">
+        <div id="managed-order-field">
+          <label for="managed-orders">目标出单量（本场企业乙实单）</label>
+          <input type="number" id="managed-orders" min="1" step="1" inputmode="numeric">
+        </div>
+        <div id="managed-alert-field" hidden>
+          <label for="managed-alert">本场消耗警戒线（元）</label>
+          <input type="number" id="managed-alert" min="0.01" step="0.01" inputmode="decimal">
+        </div>
+        <p class="meta" id="managed-help"></p>
+      </div>
+      <p class="warning" id="managed-error" role="alert" hidden></p>
+      <div class="row editor-actions">
+        <button type="button" id="cancel-managed">取消</button>
+        <button type="submit" class="primary" id="apply-managed">开始本场托管</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="learning-dialog" aria-labelledby="learning-title">
+    <form id="learning-form" class="editor">
+      <h2 id="learning-title">投放经验</h2>
+      <p class="muted" id="learning-scope"></p>
+      <label for="learning-text">经验内容</label>
+      <p class="meta" id="learning-edition"></p>
+      <textarea id="learning-text" rows="5" maxlength="2000" required aria-describedby="learning-edition"></textarea>
+      <p class="warning" id="learning-error" role="alert" hidden></p>
+      <div id="learning-latest" hidden>
+        <p class="meta" id="learning-latest-version"></p>
+        <p class="learning-copy" id="learning-latest-copy"></p>
+        <button type="button" class="compact" id="learning-rebase">保留草稿并采用当前版本</button>
+      </div>
+      <div class="row editor-actions">
+        <button type="button" id="cancel-learning">取消</button>
+        <button type="submit" class="primary" id="save-learning">保存经验</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

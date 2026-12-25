@@ -1,0 +1,28 @@
+@import url("./roster.css");
+
+.td-registry .team-limits { min-width: 0; }
+.td-registry .team-limits summary { cursor: pointer; color: var(--accent-dark); font-weight: 650; }
+.td-registry .team-limits[open] summary { margin-bottom: 5px; }
+.td-registry .team-choices {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: min(45dvh, 430px);
+  overflow: auto;
+}
+.td-registry .team-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 7px 12px;
+}
+.td-registry .team-choice .registry-stack { gap: 2px; justify-items: start; }
+.td-registry .team-choice .form-message { font-size: 12px; }
+.td-registry .team-choice + .team-choice { border-top: 1px solid var(--line); }
+.td-registry .team-choice:hover { background: var(--subtle); }
+.td-registry .team-choice:has(:checked) { background: var(--blue-wash); }
+.td-registry .team-choice .control-check { padding: 7px 5px; }
+@container (max-width: 550px) {
+  .td-registry .team-choice { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .td-registry .team-choice .registry-line { justify-content: space-between; gap: 3px; }
+}

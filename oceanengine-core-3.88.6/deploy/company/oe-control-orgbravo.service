@@ -1,0 +1,38 @@
+[Unit]
+Description=Orgbravo Ocean Engine local operations
+After=network-online.target oe-core-grant-orgbravo.socket
+Requires=oe-core-grant-orgbravo.socket
+
+[Service]
+Type=exec
+User=oe-control
+Group=oe-q-orgbravo
+SupplementaryGroups=oe-control
+EnvironmentFile=/etc/oceanengine-core/orgbravo/app.env
+Environment=OE_CONTROL_ENABLE=0
+LoadCredential=policy.json:/etc/oceanengine-core/orgbravo/policy.json
+RuntimeDirectory=oe-control-orgbravo
+RuntimeDirectoryMode=0710
+StateDirectory=oe-control-orgbravo
+StateDirectoryMode=0700
+WorkingDirectory=/opt/oceanengine-core/company-current
+BindReadOnlyPaths=/run/oe-core-grant-orgbravo.sock:/run/oe-delivery-orgbravo.sock
+InaccessiblePaths=-/etc/oceanengine-core -/etc/ads-daily -/var/lib/ads-daily -/var/lib/private
+ExecStart=/opt/ai-ocean-orgbravo-v2/runtime/v24.24.0/bin/node /opt/oceanengine-core/company-current/api/control-server.mjs
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=35s
+UMask=0077
+ProtectSystem=strict
+ProtectProc=invisible
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+MemoryMax=384M
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

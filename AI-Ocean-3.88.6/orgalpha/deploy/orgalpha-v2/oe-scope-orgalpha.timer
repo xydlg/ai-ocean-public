@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for delayed Orgalpha account scope updates
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=20s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

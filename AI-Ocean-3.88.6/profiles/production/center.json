@@ -1,0 +1,126 @@
+{
+ "server.mjs": [
+  [
+   "import {spiPath, @@tenant@@AppId} from './spi-protocol.mjs';\n",
+   "import {createSpiStore} from './spi-store.mjs';\n"
+  ],
+  [
+   "const verifyQuery = /^(?:event=verify_webhook&challenge=-?[0-9]{1,32}|challenge=-?[0-9]{1,32}&event=verify_webhook)$/u;\n",
+   ""
+  ],
+  [
+   "  function acceptsInvalidation(accountId) {\n    signal.throwIfAborted();\n    if (!accountScope().has(accountId)) return false;\n    if (!verifiedScope?.has(accountId)) throw new Error('@@name@@账户目录等待核验');\n    return directoryIds.has(accountId);\n  }\n\n",
+   ""
+  ],
+  [
+   "  return {reads, confirmed, acceptsInvalidation, canReadOrders, canControl, checking, inspecting,\n",
+   "  return {reads, confirmed, canReadOrders, canControl, checking, inspecting,\n"
+  ],
+  [
+   "  adScope = 'unknown', creationHistoryOnly = false, canWrite = null} = {}) {\n",
+   "  adScope = 'unknown', canWrite = null} = {}) {\n"
+  ],
+  [
+   "      typeof creationHistoryOnly !== 'boolean' ||\n",
+   ""
+  ],
+  [
+   "  let creationAccess = normalizeCreationGrants(creationGrants);\n  const tasks = normalizeSpiTasks(spiTasks);\n",
+   "  if (normalizeCreationGrants(creationGrants).length) throw new Error('中心未启用广告创建');\n  normalizeSpiTasks(spiTasks);\n"
+  ],
+  [
+   "  const [{createCenter}, {createSpi}, {createControl}, {createOperations}, {createRoster}, {createSafety}] = await Promise.all([\n    import('./center.mjs'), import('./spi.mjs'), import('./control.mjs'), import('./operations.mjs'),\n",
+   "  const [{createCenter}, {createControl}, {createOperations}, {createRoster}, {createSafety}] = await Promise.all([\n    import('./center.mjs'), import('./control.mjs'), import('./operations.mjs'),\n"
+  ],
+  [
+   "  let db, center, spi, control, operations, observations, timeline, server, collection, notifications, closing, limits;\n",
+   "  let db, center, spi, control, operations, observations, timeline, server, collection, closing, limits;\n"
+  ],
+  [
+   "    const health = {...(summary?.health ?? center.health()), spi: spi.health()};\n",
+   "    const health = {...(summary?.health ?? center.health()), spi: spi.health(now())};\n"
+  ],
+  [
+   "    if (notifications?.error) health.spi = {...health.spi, error: notifications.error};\n",
+   ""
+  ],
+  [
+   "    if (creationHistoryOnly && !['list', 'status'].includes(operation)) return false;\n",
+   "    if (!['list', 'status'].includes(operation)) return false;\n"
+  ],
+  [
+   "      return !['create', 'reconcile'].includes(operation) && team.admin(grant, scope) && scope.has(accountId);\n",
+   "      return team.admin(grant, scope) && scope.has(accountId);\n"
+  ],
+  [
+   "    return grant.managedAccountIds.includes(accountId) && operations.controlIds(grant).includes(accountId) &&\n      (operation !== 'create' || !readOceanExpiry || oceanExpiry() > now());\n",
+   "    return grant.managedAccountIds.includes(accountId) && operations.controlIds(grant).includes(accountId);\n"
+  ],
+  [
+   "    if (operation !== 'reconcile' && !creation && !creationAccess.length &&\n",
+   "    if (!creation &&\n"
+  ],
+  [
+   "        creation ??= createCreationCenter({db, directory, now, safety: safetyFor(), allowed: creationAllowed,\n          grants: () => creationAccess});\n",
+   "        creation ??= createCreationCenter({db, safety: safetyFor(), allowed: creationAllowed});\n"
+  ],
+  [
+   "    if (req.url === spiPath || req.url.startsWith(spiPath + '?')) {\n      if (req.url.length > spiPath.length && (!verifyQuery.test(req.url.slice(spiPath.length + 1)) ||\n          Number(req.headers['content-length']) > 0 || req.headers['transfer-encoding'] !== undefined)) {\n        throw new RequestError(400);\n      }\n      if (req.headers['content-encoding'] !== undefined) throw new RequestError(415);\n      await spi.handle(req, res);\n      return;\n    }\n",
+   ""
+  ],
+  [
+   "      const health = {...state.health, spi: spi.health()};\n",
+   "      const health = {...state.health, spi: spi.health(now())};\n"
+  ],
+  [
+   "      if (notifications.error) health.spi = {...health.spi, error: notifications.error};\n",
+   ""
+  ],
+  [
+   "    const nextCreation = options ? normalizeCreationGrants(options.creationGrants ?? [])\n      : creationAccess.filter(({deviceId, accountId}) => grants.byId.get(deviceId)?.tokenHash ===\n        updated.byId.get(deviceId)?.tokenHash && updated.byId.get(deviceId)?.controlAccountIds.includes(accountId));\n",
+   "    if (normalizeCreationGrants(options?.creationGrants ?? []).length) throw new Error('中心未启用广告创建');\n"
+  ],
+  [
+   "    creationAccess = nextCreation;\n",
+   ""
+  ],
+  [
+   "      const loops = [collection?.close(), notifications?.close(), operations?.close(), safety?.close(), maintenance?.close(), activity?.close()];\n",
+   "      const loops = [collection?.close(), operations?.close(), safety?.close(), maintenance?.close(), activity?.close()];\n"
+  ],
+  [
+   "          await Promise.allSettled([control, spi].map(module => Promise.resolve().then(() => module?.close())));\n",
+   "          await control?.close();\n"
+  ],
+  [
+   "    spi = createSpi({db, appId: @@tenant@@AppId, tasks, now, invalidate(event) {\n      if (scopedOcean.acceptsInvalidation(event.accountId)) center.invalidate(event);\n    }});\n",
+   "    spi = createSpiStore(db);\n"
+  ],
+  [
+   "    notifications = periodic(() => spi.drain(), Math.min(intervalMs, 1_000), 'finish', '消息任务执行失败');\n",
+   ""
+  ],
+  [
+   "      archiveActivity: true, maintenanceEnabled: true, liveSelection: accounting.liveSelection(), creationHistoryOnly: true,\n",
+   "      archiveActivity: true, maintenanceEnabled: true, liveSelection: accounting.liveSelection(),\n"
+  ],
+  [
+   "  const config = release ? {...release.parsed, projectPolicy: release.projectPolicy} : await readServerConfig(configPath);",
+   "  if (!release) throw new Error('正式中心须使用已发布的项目策略');\n  const config = {...release.parsed, projectPolicy: release.projectPolicy};"
+  ]
+ ],
+ "server-config.mjs": [
+  [
+   "import {configureTasks} from './spi-protocol.mjs';\n",
+   ""
+  ],
+  [
+   "const maxTasks = 512;\n",
+   ""
+  ],
+  [
+   "  if (!Array.isArray(tasks) || tasks.length > maxTasks) throw new Error('消息任务配置无效');\n  const normalized = Array.from(tasks, task => {\n    if (!hasFields(task, ['id', 'service', 'secret', 'accountIds'], []) ||\n        !isAccountList(task.accountIds)) throw new Error('消息任务授权配置无效');\n    return {...task, accountIds: [...task.accountIds]};\n  });\n  for (const task of configureTasks(normalized).values()) task.secret.fill(0);\n  return normalized;\n",
+   "  if (!Array.isArray(tasks) || tasks.length) throw new Error('订阅回调须先迁移到中台，中心不接受订阅密钥');\n  return [];\n"
+  ]
+ ]
+}

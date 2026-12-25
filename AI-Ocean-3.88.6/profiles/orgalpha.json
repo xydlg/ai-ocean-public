@@ -1,0 +1,7 @@
+{
+  "name": "企业甲",
+  "legalName": "示例甲企业有限公司",
+  "appId": "9000000000000101",
+  "accountModule": "client-validation",
+  "dataModule": "client-validation"
+}

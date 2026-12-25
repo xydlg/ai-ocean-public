@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>投放控制台 · AI-Ocean</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/live-wall.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳至内容</a>
+  <header class="site-header">
+    <div class="topbar">
+      <a href="#overview" class="brand" aria-label="AI-Ocean 总览">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>AI-Ocean</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="主导航菜单" aria-expanded="false" aria-controls="navigation"><span aria-hidden="true"></span></button>
+      <nav id="navigation" aria-label="工作台主导航">
+        <a href="#overview">投放总览</a>
+        <a href="#new-delivery">新建投放</a>
+        <a href="#live-plans">直播投流台</a>
+        <a href="#api-reports">报表查询</a>
+        <a href="#projects">项目与素材</a>
+        <a href="#activity">判断与操作</a>
+        <a href="#history">场次历史</a>
+        <a href="#settings">连接与设置</a>
+      </nav>
+      <button class="connection" data-ui="settings" id="connection-button"><span class="status-dot"></span>ChatGPT 连接</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="network-error" role="alert" hidden></div>
+    <div id="page"><p class="muted">正在读取本机工作台…</p></div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-button" data-ui="dismiss" aria-label="关闭弹窗">×</button></div><div id="dialog-body"></div></dialog>
+  <div id="notice" class="notice" aria-live="polite" hidden></div>
+</body>
+</html>

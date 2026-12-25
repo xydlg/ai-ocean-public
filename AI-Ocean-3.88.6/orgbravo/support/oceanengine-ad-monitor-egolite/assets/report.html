@@ -1,0 +1,64 @@
+<section id="{{rootId}}" class="oe-monitor-report" aria-label="广告投放数据" lang="zh-CN">
+  <header>
+    <div class="text-small text-muted">{{account}}</div>
+    <div class="text-small text-muted">{{timestamp}}</div>
+    {{funnelCoverage}}
+  </header>
+  {{projects}}
+</section>
+<style>
+  #{{rootId}}, #{{rootId}} .project { display: grid; gap: var(--font-size-base, 14px); min-width: 0; }
+  #{{rootId}} header { display: grid; gap: 4px; }
+  #{{rootId}} .criteria { margin-block: 4px 12px; }
+  #{{rootId}} section { min-width: 0; }
+  #{{rootId}} .table-responsive { overflow-x: auto; }
+  #{{rootId}} table { width: 100%; border-collapse: collapse; }
+  #{{rootId}} .ad-metrics { min-width: 32em; }
+  #{{rootId}} [data-switch-state] { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; color: var(--foreground, CanvasText); }
+  #{{rootId}} :is([data-switch-state="on"], [data-switch-state="off"])::before {
+    content: ""; inline-size: .55em; block-size: .55em; flex: none; border-radius: 50%; background: var(--muted-foreground, GrayText);
+  }
+  #{{rootId}} [data-switch-state="on"]::before { background: var(--green, seagreen); }
+  #{{rootId}} .ad-metrics th, #{{rootId}} .ad-metrics td, #{{rootId}} .materials td,
+  #{{rootId}} .materials thead th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #{{rootId}} .materials th:first-child { text-align: left; font-weight: 400; }
+  #{{rootId}} header, #{{rootId}} summary, #{{rootId}} details p { overflow-wrap: anywhere; }
+  #{{rootId}} details p { margin: 5px 0 0 1em; color: var(--muted-foreground, currentColor); }
+  @media (max-width: 510px) {
+    #{{rootId}} .materials, #{{rootId}} .materials tbody { display: block; }
+    #{{rootId}} .materials thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #{{rootId}} .materials tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-block: 6px; }
+    #{{rootId}} .materials tbody th { grid-column: 1 / span 3; }
+    #{{rootId}} .materials tbody td, #{{rootId}} .materials tbody th { padding-inline: 0; }
+    #{{rootId}} .materials td[data-label]::before { display: block; content: attr(data-label); white-space: normal; color: var(--muted-foreground, currentColor); }
+  }
+  @media (pointer: coarse) { #{{rootId}} summary { min-height: 44px; } }
+</style>
+<!-- project -->
+<section class="project" aria-label="广告「{{name}}」" data-project="{{projectId}}">
+  <header>
+    <h2>广告「{{name}}」</h2>
+    <div class="text-small text-muted">项目 ID {{projectId}} · <span class="sr-only">开关状态 </span>{{switchStatus}}</div>
+  </header>
+  <div class="table-responsive">
+    <table class="table table-sm ad-metrics" aria-label="广告「{{name}}」的投放数据">
+      <thead><tr>{{adHeaders}}</tr></thead>
+      <tbody><tr>{{adCells}}</tr></tbody>
+    </table>
+  </div>
+  {{funnel}}
+  <section aria-label="广告「{{name}}」下的素材">
+    <h3>广告下的素材</h3>
+    <p class="criteria text-small text-muted">{{criteria}}</p>
+    {{materials}}
+  </section>
+</section>
+<!-- materials -->
+<table class="table table-sm materials" aria-label="入选素材，按消耗降序">
+  <thead><tr><th scope="col">素材名称</th><th scope="col">状态</th>{{materialHeaders}}</tr></thead>
+  <tbody>{{rows}}</tbody>
+</table>
+<!-- material -->
+<tr data-material="{{key}}">
+  <th scope="row">{{materialName}}</th><td>{{switchStatus}}</td>{{materialCells}}
+</tr>

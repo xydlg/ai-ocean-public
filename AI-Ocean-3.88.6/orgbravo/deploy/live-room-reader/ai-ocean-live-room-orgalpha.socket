@@ -1,0 +1,18 @@
+[Unit]
+Description=AI-Ocean Orgalpha live room reader socket
+
+[Socket]
+ListenStream=/run/ai-ocean-live-room-orgalpha.sock
+SocketUser=ai-ocean-collector
+SocketGroup=ai-ocean-collector
+SocketMode=0600
+Accept=yes
+MaxConnections=4
+Backlog=16
+PollLimitIntervalSec=1s
+PollLimitBurst=12
+TriggerLimitIntervalSec=0
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

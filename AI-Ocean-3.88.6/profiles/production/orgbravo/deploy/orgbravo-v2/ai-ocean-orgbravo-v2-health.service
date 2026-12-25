@@ -1,0 +1,28 @@
+[Unit]
+Description=AI-Ocean Orgbravo center health
+After=ai-ocean-orgbravo-v2.service oe-control-orgbravo.service
+
+[Service]
+Type=oneshot
+User=oe-q-orgbravo
+Group=oe-q-orgbravo
+ExecStart=/opt/ai-ocean-orgbravo-v2/runtime/v24.24.0/bin/node /opt/ai-ocean-orgbravo-v2/ops/health.mjs
+TimeoutStartSec=8s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+InaccessiblePaths=-/var/lib/oe-auth-orgbravo -/var/lib/oe-auth-orgalpha -/etc/oceanengine-core -/var/lib/private -/run/oe-core-grant-orgalpha.sock -/run/oe-core-grant-orgbravo.sock -/etc/ai-ocean-orgbravo-v2 -/var/lib/ai-ocean-orgbravo-v2 -/run/ai-ocean-orgbravo-v2/orders.token -/run/oe-delivery-orgbravo.sock -/run/oe-delivery-orgalpha.sock
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=128M
+TasksMax=24

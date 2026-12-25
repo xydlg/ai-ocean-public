@@ -1,0 +1,23 @@
+# deploy.example.invalid sshd 独立配置片段。仅匹配专用转发账户。
+# 审核与既有 Match 的优先级，用 sshd -T -C 分别核对专用账户和原有账户。
+Match User ao-share-link
+    AuthenticationMethods publickey
+    PubkeyAuthentication yes
+    PubkeyAcceptedAlgorithms ssh-ed25519
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AuthorizedKeysFile /etc/ssh/authorized_keys/ao-share-link
+    AuthorizedKeysCommand none
+    TrustedUserCAKeys none
+    AllowTcpForwarding remote
+    PermitListen 127.0.0.1:44319
+    PermitOpen none
+    GatewayPorts no
+    AllowStreamLocalForwarding no
+    AllowAgentForwarding no
+    PermitTTY no
+    PermitTunnel no
+    PermitUserRC no
+    X11Forwarding no
+    MaxSessions 0
+    ForceCommand /usr/bin/false

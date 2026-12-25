@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a new AI-Ocean Orgbravo snapshot every hour
+
+[Timer]
+OnActiveSec=5min
+OnUnitActiveSec=1h
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

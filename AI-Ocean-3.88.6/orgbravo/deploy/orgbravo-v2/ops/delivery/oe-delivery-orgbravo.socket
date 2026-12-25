@@ -1,0 +1,17 @@
+[Unit]
+Description=Orgbravo local application access for the production center
+
+[Socket]
+ListenStream=/run/oe-delivery-orgbravo.sock
+SocketUser=oe-q-orgbravo
+SocketMode=0600
+Accept=yes
+MaxConnections=32
+Backlog=64
+PollLimitIntervalSec=1s
+PollLimitBurst=80
+TriggerLimitIntervalSec=0
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,12 @@
+[Service]
+LoadCredential=orgbravo-orders.token:/etc/ads-daily/orgbravo-orders.token
+ReadOnlyPaths=/etc/ai-ocean-orgbravo-v2
+RuntimeDirectory=ai-ocean-orgbravo-v2
+RuntimeDirectoryMode=0700
+ExecStartPre=
+ExecStartPre=/usr/bin/install -m 0400 %d/orgbravo-orders.token %t/ai-ocean-orgbravo-v2/orders.token
+ExecStartPre=/opt/ai-ocean-orgbravo-v2/runtime/v24.24.0/bin/node src/orgbravo/server.mjs --check-config /etc/ai-ocean-orgbravo-v2/project-policy.json
+MemoryHigh=512M
+MemoryMax=768M
+TasksMax=64
+RestartSec=15s

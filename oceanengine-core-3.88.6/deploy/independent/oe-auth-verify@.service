@@ -1,0 +1,32 @@
+[Unit]
+Description=Ocean Engine %i delivery identity check
+After=network-online.target
+ConditionPathExists=/etc/oceanengine-core/%i/owns-renewal
+
+[Service]
+Type=oneshot
+User=oe-auth-%i
+Group=oe-auth-%i
+StateDirectory=oe-auth-%i
+StateDirectoryMode=0700
+EnvironmentFile=/etc/oceanengine-core/%i/app.env
+EnvironmentFile=/etc/oceanengine-core/%i/selected.env
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+WorkingDirectory=/opt/oceanengine-core/independent-current
+ExecStart=/usr/bin/python3 -ISB /opt/oceanengine-core/independent-current/deploy/independent/verify_delivery.py %i
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+LimitCORE=0
+TasksMax=12
+MemoryMax=96M
+TimeoutStartSec=25s
+TimeoutStopSec=20s

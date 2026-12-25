@@ -1,0 +1,8 @@
+{
+ "ocean-core.mjs": [
+  [
+   "  if (typeof socketPath !== 'string' || !socketPath.length || shadow && !projectPolicy) {\n    throw new TypeError('中台套接字或策略无效');\n  }",
+   "  if (shadow ? !projectPolicy : socketPath !== coreSocket) throw new TypeError('中台套接字或策略无效');"
+  ]
+ ]
+}

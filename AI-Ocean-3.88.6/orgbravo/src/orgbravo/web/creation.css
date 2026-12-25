@@ -1,0 +1,22 @@
+#creation-title { margin-right: auto; }
+#creation-dialog { font-size: 13px; }
+#creation-dialog :is(.creation-context, .creation-price) { color: var(--accent-dark); font-weight: 620; }
+#creation-alert { padding: 8px 10px; border-radius: 6px; background: #ffefec; color: var(--error); font-weight: 650; }
+.creation-scope, .creation-inputs { display: grid; align-items: end; gap: 10px; }
+.creation-scope { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; }
+.creation-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#creation-dialog .dialog-actions { align-items: center; }
+#creation-message { flex: 1 1 280px; overflow-wrap: anywhere; }
+#creation-message:empty { display: none; }
+#creation-confirmation, #creation-history { scroll-margin-bottom: 100px; }
+#creation-history { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+#creation-history .control-record { grid-template-columns: minmax(0, 1fr); }
+#creation-history .control-record:first-child { padding-top: 0; border-top: 0; }
+#creation-confirmation .control-check { color: var(--accent-dark); }
+@media (max-width: 590px) {
+  .creation-scope, .creation-inputs { grid-template-columns: minmax(0, 1fr); }
+  #creation-dialog .dialog-actions .button { width: 100%; white-space: normal; }
+}
+@media (max-height: 430px) {
+  #creation-dialog .dialog-actions { position: static; }
+}

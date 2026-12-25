@@ -1,0 +1,7 @@
+(version 1)
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write* (subpath (param "PACK")) (literal "/dev/null") (subpath (param "TEMP")))
+(deny file-read* (subpath (param "RUNTIME")) (subpath (param "KEYCHAINS")) (subpath (param "SSH")))
+(allow file-read* (subpath (param "TOOLCHAIN")))

@@ -1,0 +1,29 @@
+[Unit]
+Description=AI-Ocean Orgalpha read-only reporting API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=oe-orgalpha
+Group=oe-orgalpha
+WorkingDirectory=/opt/ai-ocean
+ExecStart=/usr/bin/node /opt/ai-ocean/src/observation/report-service.mjs
+Environment=OE_REPORT_PORT=8788
+# Replace the filename with the selected Orgalpha grant's existing 64-hex digest.
+BindReadOnlyPaths=/var/lib/private/oceanengine-orgalpha:/run/ai-ocean-orgalpha-grants
+Environment=OE_GRANT_FILE=/run/ai-ocean-orgalpha-grants/REPLACE_WITH_GRANT_DIGEST.json
+LoadCredential=bearer:/etc/ai-ocean-orgalpha/report.token
+Environment=OE_REPORT_CLIENT_TOKEN_FILE=%d/bearer
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

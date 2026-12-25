@@ -1,0 +1,4 @@
+# 写入 deploy.example.invalid 的 /etc/ssh/authorized_keys/ao-share-link，由 root 管理。
+# 保持公钥和限制在同一行，将占位项替换为 Mac 隧道专用 Ed25519 公钥的 Base64 字段。
+# 与 sshd 的专户配置配套。此公钥行也独立限定 reverse TCP 的监听地址及端口。
+restrict,port-forwarding,permitlisten="127.0.0.1:44319",command="/usr/bin/false" ssh-ed25519 REPLACE_WITH_MAC_TUNNEL_PUBLIC_KEY_BASE64 ai-ocean-shared-center

@@ -1,0 +1,8 @@
+{
+  "directory": "/var/lib/ai-ocean-orgbravo-v2-test",
+  "port": 14338,
+  "intervalMs": 1000,
+  "collectionAccountIds": [],
+  "devices": [],
+  "spiTasks": []
+}

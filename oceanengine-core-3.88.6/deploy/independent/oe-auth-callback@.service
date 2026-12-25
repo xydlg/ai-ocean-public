@@ -1,0 +1,38 @@
+[Unit]
+Description=Ocean Engine OAuth callback (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=oe-auth-%i
+Group=oe-auth-%i
+WorkingDirectory=/opt/oceanengine-core/independent-current
+EnvironmentFile=/etc/oceanengine-core/%i/app.env
+EnvironmentFile=/etc/oceanengine-core/%i/selected.env
+LoadCredential=secret:/etc/oceanengine-core/%i/secret
+StateDirectory=oe-auth-%i
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/oceanengine-core/runtime/bin/node /opt/oceanengine-core/independent-current/oauth/start.mjs %i
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+InaccessiblePaths=-/etc/oceanengine-core
+LimitCORE=0
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target

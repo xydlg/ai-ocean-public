@@ -1,0 +1,37 @@
+# 本地运行状态、报表和投放素材
+outputs/
+reports/
+/runtime-data/
+/oceanengine-ad-monitor-public/
+/oceanengine-ad-replicate/
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.bak
+*.log
+
+# 本机授权与部署配置
+.env
+.env.*
+!.env.example
+*.env
+.renewal/
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+grants/
+/orgalpha-callback/state/
+
+# 开发工具与构建产物
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+coverage/

@@ -1,0 +1,12 @@
+{
+  "default_version": "智擎版",
+  "versions": {
+    "智擎版": {
+      "manage_url": "https://ad.oceanengine.com/ad/web/std/manage?aadvid={account_id}",
+      "controls": "references/zhiqing-controls.md",
+      "locator_module": "scripts/zhiqing-ego.mjs",
+      "reader_module": "scripts/zhiqing-ego.mjs",
+      "report_module": "scripts/monitor.mjs"
+    }
+  }
+}

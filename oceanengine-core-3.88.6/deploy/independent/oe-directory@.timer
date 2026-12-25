@@ -1,0 +1,11 @@
+[Unit]
+Description=定时同步巨量 %i 企业广告户目录
+
+[Timer]
+OnActiveSec=90s
+OnUnitInactiveSec=15min
+RandomizedDelaySec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

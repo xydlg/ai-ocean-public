@@ -1,0 +1,36 @@
+[Unit]
+Description=AI-Ocean Orgbravo 2.0 center
+Wants=network-online.target oe-control-orgbravo.service
+After=network-online.target oe-control-orgbravo.service
+
+[Service]
+Type=exec
+User=oe-q-orgbravo
+Group=oe-q-orgbravo
+WorkingDirectory=/opt/ai-ocean-orgbravo-v2/current
+StateDirectory=ai-ocean-orgbravo-v2
+StateDirectoryMode=0700
+UMask=0077
+ExecStartPre=/opt/ai-ocean-orgbravo-v2/runtime/v24.24.0/bin/node src/orgbravo/server.mjs --check-config /etc/ai-ocean-orgbravo-v2/config.json
+ExecStart=/opt/ai-ocean-orgbravo-v2/runtime/v24.24.0/bin/node src/orgbravo/server.mjs --config /etc/ai-ocean-orgbravo-v2/config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/etc/oceanengine-core -/etc/ai-ocean-collector -/var/lib/ai-ocean-collector -/var/lib/ai-ocean-data -/run/ai-ocean-collector -/run/oe-core-grant-orgbravo.sock -/run/oe-delivery-orgbravo.sock -/run/oe-delivery-orgalpha.sock
+CapabilityBoundingSet=
+LimitCORE=0
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=Refresh isolated Orgalpha account scope when the shared publisher is delayed
+
+[Service]
+Type=oneshot
+User=ads-daily
+Group=oe-router
+SupplementaryGroups=ads-daily
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /opt/ai-ocean-orgalpha-v2/reader/deploy/orgalpha-v2/ops/publish-scope.py
+RuntimeDirectory=oe-scope-orgalpha
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=12
+ProtectHome=yes
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/ads-daily
+TemporaryFileSystem=/tmp:mode=1777,size=8M,nosuid,nodev,noexec
+BindReadOnlyPaths=/var/lib/ads-daily/reports.sqlite3:/tmp/reports.sqlite3
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/etc/ads-daily/private -/var/backups -/etc/ai-ocean-orgalpha-v2 -/var/lib/ai-ocean-orgalpha-v2 -/var/lib/ai-ocean-orgbravo-v2
+MemoryMax=128M
+LimitCORE=0

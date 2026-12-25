@@ -1,0 +1,37 @@
+[Unit]
+Description=AI-Ocean Orgalpha 2.0 center
+Wants=network-online.target oe-control-orgalpha.service
+After=network-online.target oe-control-orgalpha.service
+
+[Service]
+Type=exec
+User=ai-orgalpha
+Group=ai-orgalpha
+WorkingDirectory=/opt/ai-ocean-orgalpha-v2/current
+StateDirectory=ai-ocean-orgalpha-v2
+StateDirectoryMode=0700
+Environment=ORGALPHA_AD_SCOPE=account
+UMask=0077
+ExecStartPre=/opt/ai-ocean-orgalpha-v2/runtime/v24.24.0/bin/node src/orgalpha/server.mjs --check-config /etc/ai-ocean-orgalpha-v2/config.json
+ExecStart=/opt/ai-ocean-orgalpha-v2/runtime/v24.24.0/bin/node src/orgalpha/server.mjs --config /etc/ai-ocean-orgalpha-v2/config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/etc/oceanengine-core -/etc/ai-ocean-collector -/var/lib/ai-ocean-collector -/var/lib/ai-ocean-data -/run/ai-ocean-collector -/run/oe-core-grant-orgalpha.sock -/run/oe-delivery-orgalpha.sock -/run/oe-core-grant-orgbravo.sock
+CapabilityBoundingSet=
+LimitCORE=0
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

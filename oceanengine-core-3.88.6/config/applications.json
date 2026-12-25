@@ -1,0 +1,10 @@
+{
+  "orgalpha": {
+    "appId": "9000000000000101",
+    "callback": "https://center.example.invalid/api/oauth/oceanengine/orgalpha/callback/"
+  },
+  "orgbravo": {
+    "appId": "9000000000000102",
+    "callback": "https://center.example.invalid/api/oauth/oceanengine/orgbravo/callback/"
+  }
+}

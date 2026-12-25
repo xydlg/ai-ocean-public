@@ -1,0 +1,36 @@
+[Unit]
+Description=企业甲巨量只读服务
+Wants=network-online.target oe-core-grant-orgalpha.socket oe-scope-orgalpha.timer oe-scope-orgalpha.service
+After=network-online.target oe-core-grant-orgalpha.socket oe-scope-orgalpha.service
+
+[Service]
+Type=exec
+User=oe-report-orgalpha
+Group=ai-orgalpha
+EnvironmentFile=/etc/oceanengine-core/orgalpha/app.env
+LoadCredential=collection.json:/etc/oceanengine-core/orgalpha/collection.json
+WorkingDirectory=/opt/oceanengine-core/independent-current
+RuntimeDirectory=oe-control-orgalpha
+RuntimeDirectoryMode=0710
+ExecStart=/opt/oceanengine-core/runtime/bin/node /opt/oceanengine-core/independent-current/orgalpha-runtime/src/orgalpha/read-service.mjs
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectProc=invisible
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/run/oe-core-grant-orgbravo.sock -/etc/ai-ocean-orgalpha-v2 -/var/lib/ai-ocean-orgalpha-v2 -/var/lib/ai-ocean-orgbravo-v2 -/etc/ads-daily -/var/lib/ads-daily
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

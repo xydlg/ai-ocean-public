@@ -1,0 +1,42 @@
+location = /_orgbravo_mac_authorized {
+    internal;
+    access_log off;
+    error_log /dev/null crit;
+    proxy_method GET;
+    proxy_pass http://127.0.0.1:4338/api/state;
+    proxy_http_version 1.1;
+    proxy_pass_request_body off;
+    proxy_pass_request_headers off;
+    proxy_set_header Host 127.0.0.1:4338;
+    proxy_set_header Content-Length "";
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header X-Orgbravo-Detail summary;
+    proxy_cache off;
+    proxy_next_upstream off;
+    proxy_connect_timeout 2s;
+    proxy_read_timeout 12s;
+    proxy_ignore_headers X-Accel-Redirect;
+}
+
+location = /orgbravo/mac { return 404; }
+location ^~ /orgbravo/mac/ {
+    access_log off;
+    error_log /dev/null crit;
+    if ($host != center.example.invalid) { return 404; }
+    if ($scheme != https) { return 421; }
+    if ($ssl_early_data = 1) { return 425; }
+    if ($request_method != GET) { return 405; }
+    if ($request_uri !~ "^/orgbravo/mac/(latest(-2[.][2345678])?[.]json|Orgbravo-2[.][12345678][.](0|[1-9][0-9]{0,3})-macOS-arm64[.]zip)$") { return 404; }
+    if ($http_authorization = "") { return 401; }
+    auth_request /_orgbravo_mac_authorized;
+    root /var/lib/orgbravo-mac-updates;
+    disable_symlinks on;
+    autoindex off;
+    open_file_cache off;
+    gzip off;
+    max_ranges 0;
+    add_header Cache-Control "private, no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    default_type application/octet-stream;
+    types { application/json json; application/zip zip; }
+}

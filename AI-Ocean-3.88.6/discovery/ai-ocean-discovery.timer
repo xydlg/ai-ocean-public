@@ -1,0 +1,12 @@
+[Unit]
+Description=AI Ocean serialized low-priority directory sync
+
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=61s
+RandomizedDelaySec=3s
+AccuracySec=1s
+Unit=ai-ocean-discovery.service
+
+[Install]
+WantedBy=timers.target

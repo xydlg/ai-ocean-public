@@ -1,0 +1,29 @@
+[Unit]
+Description=同步并核验巨量 %i 企业广告户目录
+After=network-online.target oe-core-grant-%i.socket
+Wants=network-online.target oe-core-grant-%i.socket
+
+[Service]
+Type=oneshot
+User=oe-report-%i
+WorkingDirectory=/opt/oceanengine-core/independent-current
+EnvironmentFile=/etc/oceanengine-core/%i/app.env
+StateDirectory=oe-directory-%i
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/oceanengine-core/runtime/bin/node /opt/oceanengine-core/independent-current/api/directory/sync.mjs %i
+TimeoutStartSec=13min
+Nice=10
+CPUWeight=15
+IOWeight=15
+MemoryMax=256M
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/var/lib/ads-daily -/etc/ads-daily
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=

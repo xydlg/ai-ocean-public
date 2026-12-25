@@ -1,0 +1,10 @@
+[Unit]
+Description=Check submitted reporting account intervals
+
+[Timer]
+OnActiveSec=3s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

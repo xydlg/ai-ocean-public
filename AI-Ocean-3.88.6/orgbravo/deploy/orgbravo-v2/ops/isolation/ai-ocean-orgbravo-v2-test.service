@@ -1,0 +1,59 @@
+[Unit]
+Description=AI-Ocean Orgbravo isolated test center
+ConditionPathIsDirectory=/opt/ai-ocean-orgbravo-v2-test/rootfs
+After=local-fs.target
+
+[Service]
+Type=exec
+User=ai-ocean-td-test
+Group=ai-ocean-td-test
+UMask=0077
+StateDirectory=ai-ocean-orgbravo-v2-test
+StateDirectoryMode=0700
+RootDirectory=/opt/ai-ocean-orgbravo-v2-test/rootfs
+MountAPIVFS=yes
+BindReadOnlyPaths=/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:norbind
+BindReadOnlyPaths=/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2:/lib64/ld-linux-x86-64.so.2
+BindReadOnlyPaths=/opt/ai-ocean-orgbravo-v2-test/runtime/v24.24.0/bin/node
+BindReadOnlyPaths=/opt/ai-ocean-orgbravo-v2-test/current:/opt/ai-ocean-orgbravo-v2-test/current:norbind
+BindReadOnlyPaths=/etc/ai-ocean-orgbravo-v2-test/config.json
+WorkingDirectory=/opt/ai-ocean-orgbravo-v2-test/current
+Environment=TZ=Asia/Shanghai
+UnsetEnvironment=NODE_OPTIONS NODE_PATH HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+ExecStartPre=/opt/ai-ocean-orgbravo-v2-test/runtime/v24.24.0/bin/node -e 'const config = require(process.argv[1]); const expected = {directory:"/var/lib/ai-ocean-orgbravo-v2-test",port:14338,intervalMs:1000,collectionAccountIds:[],devices:[],spiTasks:[]}; if (!require("node:util").isDeepStrictEqual(config, expected)) process.exit(1)' /etc/ai-ocean-orgbravo-v2-test/config.json
+ExecStartPre=/opt/ai-ocean-orgbravo-v2-test/runtime/v24.24.0/bin/node src/orgbravo/server.mjs --check-config /etc/ai-ocean-orgbravo-v2-test/config.json
+ExecStart=/opt/ai-ocean-orgbravo-v2-test/runtime/v24.24.0/bin/node src/orgbravo/server.mjs --config /etc/ai-ocean-orgbravo-v2-test/config.json
+Restart=on-failure
+RestartSec=15s
+TimeoutStopSec=30s
+PrivateNetwork=yes
+PrivateIPC=yes
+RestrictAddressFamilies=AF_INET
+SystemCallArchitectures=native
+SystemCallFilter=~connect
+SystemCallErrorNumber=EPERM
+SocketBindDeny=any
+SocketBindAllow=ipv4:tcp:14338
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+MemoryHigh=512M
+MemoryMax=768M
+TasksMax=64
+LimitNOFILE=1024
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Ocean Engine Orgalpha report access socket
+
+[Socket]
+ListenStream=/run/oe-core-grant-orgalpha.sock
+SocketUser=oe-report-orgalpha
+SocketMode=0600
+Accept=yes
+MaxConnections=48
+Backlog=64
+TriggerLimitIntervalSec=0
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,27 @@
+(version 1)
+(deny default)
+(import "system.sb")
+
+; No system DNS/proxy services, LaunchServices, shared Unix sockets, or Keychain.
+; Local HTTP fixtures use numeric loopback addresses. Filesystem IPC belongs to this run.
+(deny network*)
+(deny mach-lookup)
+; The system profile reads /System. Its writable Data volume also aliases user files.
+(deny file-read* file-map-executable (subpath "/System/Volumes/Data"))
+(allow network-bind (local ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(deny network-inbound (require-all (remote ip "*:*") (require-not (remote ip "localhost:*"))))
+(allow network-outbound (remote ip "localhost:*"))
+(allow network* (subpath (param "WORK")))
+(allow process-fork)
+(allow signal process-info* (target same-sandbox))
+(allow file-read-metadata)
+(allow file-read* file-map-executable
+    (literal (param "NODE")) (literal (param "PYTHON")) (literal (param "PYAPP")) (literal (param "PYFRAMEWORK"))
+    (subpath (param "STDLIB")) (subpath (param "SOURCE")) (subpath (param "BIN"))
+    (literal "/usr/bin/env") (literal "/bin/sh"))
+(allow process-exec*
+    (literal (param "NODE")) (literal (param "PYTHON")) (literal (param "PYAPP")) (subpath (param "BIN"))
+    (literal "/usr/bin/env") (literal "/bin/sh") (subpath (param "WORK")))
+(allow file-read* file-write* file-map-executable (subpath (param "WORK")))
+(allow file-write-data (literal (param "AUDIT")))

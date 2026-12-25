@@ -1,0 +1,89 @@
+.safety {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.safety, .safety-content, .safety-section, .safety-row, .safety-editor, .safety-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.safety :is(.safety-editor, .safety-content, .safety-result, .safety-review, .safety-buttons,
+  .safety-error, .safety-form, .safety-evidence):empty { display: none; }
+.safety-bar, .safety-buttons, .safety-alert, .safety-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.safety-bar, .safety-alert { justify-content: space-between; }
+.safety :is(button, label, h3) { white-space: normal; }
+.safety :is(button, select, input, label) { min-width: 0; max-width: 100%; }
+.safety :is(h3, .safety-result, input, select, button) { scroll-margin-block: 150px 70px; }
+.safety h3 { font-size: 15px; }
+.safety .safety-danger, .safety .safety-danger:hover:enabled {
+  color: #fff;
+  background: var(--error);
+  border-color: var(--error);
+}
+.safety .safety-danger:hover:enabled { background: #81241d; }
+.safety-warning, .safety-alert, .safety-result, .safety-review {
+  padding: 10px 12px;
+  border-radius: 6px;
+  line-height: 1.6;
+}
+.safety-warning { background: var(--amber-wash); color: var(--amber); }
+.safety-alert, .safety-result[data-tone="bad"] { color: var(--error); background: #fff1ee; }
+.safety-alert > div { flex: 1 1 450px; }
+.safety-alert > p { flex: 0 1 280px; }
+.safety-alert > button { color: var(--ink); }
+.safety-error { color: var(--error); }
+.safety-result, .safety-note { color: var(--accent-dark); }
+.safety-result, .safety-review { background: var(--blue-wash); }
+.safety-section { gap: 8px; }
+.safety-section + .safety-section, .safety-log {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.safety-row { padding: 10px 12px; gap: 9px; background: var(--subtle); border-radius: 6px; }
+.safety .safety-focus {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+  scroll-margin-block: 150px 70px;
+}
+.safety-facts, .safety-pickers, .safety-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 8px 16px;
+}
+.safety-facts dt { color: var(--muted); font-size: 12px; }
+.safety-facts dd { font-weight: 600; }
+.safety-effects { line-height: 1.55; }
+.safety-effects dt { font-size: inherit; font-weight: 600; color: var(--ink); }
+.safety-effects dd { font-weight: 400; color: var(--muted); }
+.safety-caution { color: var(--amber); font-weight: 600; }
+.safety-field { display: grid; gap: 5px; font-weight: 600; }
+.safety-field :is(input, select) { width: 100%; font-weight: 400; }
+.safety-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.safety-form :is(.safety-buttons, .safety-wide, .safety-evidence), .safety-form > label:only-of-type { grid-column: 1 / -1; }
+.safety-evidence p { margin-top: 5px; }
+.safety-consent { flex-wrap: nowrap; align-items: flex-start; cursor: pointer; }
+.safety-consent input { flex: none; width: 16px; height: 16px; margin: 2px 0; }
+.safety-log summary { cursor: pointer; font-weight: 650; color: var(--accent-dark); }
+.safety-log .safety-row { margin-top: 8px; }
+@media (max-width: 880px) {
+  .safety-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .safety-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 570px) {
+  .safety-form, .safety-pickers, .safety-facts { grid-template-columns: minmax(0, 1fr); }
+  .safety :is(.safety-row, .safety-warning, .safety-alert, .safety-result, .safety-review) { padding: 9px; }
+  .safety-facts { gap: 6px; }
+  .safety-facts > div { display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); gap: 5px; }
+  .safety-facts dt { align-self: baseline; }
+  .safety :is(.button, select, input[type="text"]) { min-height: 40px; }
+}
+.safety-alert > .safety-objects { display: grid; flex: 1 1 100%; min-width: 0; gap: 8px; }
+.safety-objects .safety-facts { padding: 8px; border-radius: 4px; color: var(--ink); background: var(--surface); }
+.safety-review { scroll-margin-top: 140px; }

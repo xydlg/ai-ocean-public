@@ -1,0 +1,34 @@
+[Unit]
+Description=Ocean Engine %i authorization check
+After=network-online.target
+ConditionPathExists=/etc/oceanengine-core/%i/owns-renewal
+
+[Service]
+Type=oneshot
+User=oe-auth-%i
+Group=oe-auth-%i
+StateDirectory=oe-auth-%i
+StateDirectoryMode=0700
+EnvironmentFile=/etc/oceanengine-core/%i/app.env
+EnvironmentFile=/etc/oceanengine-core/%i/selected.env
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+WorkingDirectory=/opt/oceanengine-core/independent-current
+ExecStart=/usr/bin/python3 -ISB /opt/oceanengine-core/independent-current/oauth/core.py %i status
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private
+SuccessExitStatus=2
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+LimitCORE=0
+TasksMax=12
+MemoryMax=96M
+TimeoutStartSec=65s
+TimeoutStopSec=20s

@@ -1,0 +1,101 @@
+# Include inside the center.example.invalid HTTPS server on port 443.
+# nginx 1.24+ combines repeated request headers in $http_* variables.
+# Match the raw path first, including requests whose normalized path leaves the mount.
+if ($request_uri ~ "^/ai-ocean-data/device/(?!(redeem|api/(session|accounts|access|report|rooms|today|company-today|overview|directory|orders))$)") {
+    rewrite ^ /ai-ocean-data/device? last;
+}
+
+location = /ai-ocean-data/device {
+    access_log off;
+    error_log /dev/null crit;
+    error_page 404 =404 @ai_ocean_data_not_found;
+    return 404;
+}
+
+location ^~ /ai-ocean-data/device/ {
+    access_log off;
+    error_log /dev/null crit;
+    # A local error_page replaces inherited handlers from the shared virtual host.
+    error_page 404 =404 @ai_ocean_data_not_found;
+    recursive_error_pages off;
+
+    location /ai-ocean-data/device/ {
+        if ($scheme != https) {
+            return 421;
+        }
+        if ($server_port != 443) {
+            return 421;
+        }
+        if ($http_host !~ "^center[.]example[.]invalid(:443)?$") {
+            return 421;
+        }
+        # Paths normalized into the mount also need to have arrived at its raw prefix.
+        if ($request_uri !~ "^/ai-ocean-data/device/") {
+            return 404;
+        }
+        if ($request_method != POST) {
+            add_header Allow POST always;
+            add_header Cache-Control no-store always;
+            return 405;
+        }
+        if ($http_content_encoding != "") {
+            return 415;
+        }
+        if ($http_cookie != "") {
+            return 403;
+        }
+        # Limit hop-by-hop options before rebuilding the upstream headers.
+        if ($http_connection !~* "^([[:blank:]]*(close|keep-alive)[[:blank:]]*(,[[:blank:]]*(close|keep-alive)[[:blank:]]*)*)?$") {
+            return 400;
+        }
+        if ($ssl_early_data = "1") {
+            return 425;
+        }
+
+        auth_basic off;
+        auth_request off;
+        client_max_body_size 512k;
+        client_body_buffer_size 512k;
+        client_body_in_file_only off;
+
+        proxy_pass http://127.0.0.1:4321/device/;
+        proxy_http_version 1.1;
+        proxy_method POST;
+        proxy_pass_request_body on;
+        proxy_pass_request_headers off;
+        proxy_set_header Host center.example.invalid;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Content-Type $content_type;
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-AI-Ocean-Client $http_x_ai_ocean_client;
+
+        proxy_connect_timeout 190s;
+        proxy_send_timeout 190s;
+        proxy_read_timeout 190s;
+        proxy_next_upstream off;
+        proxy_request_buffering on;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_store off;
+        proxy_intercept_errors off;
+        proxy_redirect off;
+        proxy_ignore_headers X-Accel-Redirect X-Accel-Buffering;
+        proxy_hide_header Set-Cookie;
+        proxy_hide_header Set-Cookie2;
+        proxy_pass_header Content-Type;
+
+        expires off;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control no-store always;
+    }
+}
+
+location @ai_ocean_data_not_found {
+    access_log off;
+    error_log /dev/null crit;
+    default_type application/json;
+    add_header Cache-Control no-store always;
+    return 404 '{"error":"数据入口不存在"}';
+}

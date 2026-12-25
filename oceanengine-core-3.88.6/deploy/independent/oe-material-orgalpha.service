@@ -1,0 +1,38 @@
+[Unit]
+Description=Ocean Engine Orgalpha material library
+After=network-online.target oe-core-grant-orgalpha.socket
+Wants=network-online.target oe-core-grant-orgalpha.socket
+
+[Service]
+Type=exec
+User=oe-report-orgalpha
+WorkingDirectory=/opt/oceanengine-core/independent-current
+EnvironmentFile=/etc/oceanengine-core/orgalpha/app.env
+LoadCredential=client:/etc/oceanengine-core/orgalpha/material.token
+LoadCredential=policy:/etc/oceanengine-core/orgalpha/material-policy.json
+StateDirectory=oe-material-orgalpha
+StateDirectoryMode=0700
+ExecStart=/opt/oceanengine-core/runtime/bin/node /opt/oceanengine-core/independent-current/api/library/server.mjs
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=540s
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=-/etc/oceanengine-core -/var/lib/private -/var/lib/ads-daily -/etc/ads-daily -/run/oe-core-grant-orgbravo.sock
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=384M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+.DS_Store
+.idea/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+coverage/
+
+# Local credentials and production state
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.token
+*.p12
+*.pfx
+secrets/
+credentials/
+state/
+.delivery/
+.renewal/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# Server release directories are flattened during source import
+company-current
+company-releases/

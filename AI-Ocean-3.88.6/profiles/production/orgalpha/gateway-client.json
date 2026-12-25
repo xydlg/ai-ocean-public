@@ -1,0 +1,16 @@
+{
+ "ocean-core.mjs": [
+  [
+   "import {createCoreRead, deliverySocket, readBounded, socketTarget}",
+   "import {createCoreRead, readBounded}"
+  ],
+  [
+   "  if (socketPath !== coreSocket && socketPath !== shadowSocket) {\n    if (socketPath === deliverySocket) throw new Error('企业甲网关套接字无效');\n    socketPath = await socketTarget(socketPath);\n  }",
+   "  if (socketPath !== coreSocket && socketPath !== shadowSocket) throw new Error('企业甲网关套接字无效');"
+  ],
+  [
+   "  if (typeof socketPath !== 'string' || !socketPath.length || shadow && !projectPolicy) {\n    throw new TypeError('中台套接字或策略无效');\n  }",
+   "  if (shadow ? !projectPolicy : socketPath !== coreSocket) throw new TypeError('中台套接字或策略无效');"
+  ]
+ ]
+}

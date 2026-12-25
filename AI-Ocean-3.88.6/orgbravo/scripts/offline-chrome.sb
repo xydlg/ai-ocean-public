@@ -1,0 +1,18 @@
+
+; Playwright starts a fresh headless profile. Chromium children rendezvous with its browser.
+(define chrome-main "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+(define chrome-helper #"^/Applications/Google Chrome[.]app/Contents/Frameworks/Google Chrome Framework[.]framework/Versions/[0-9.]+/Helpers/Google Chrome Helper( [(](Aperitif( (GPU|Renderer))?|GPU|Renderer)[)])?[.]app/Contents/MacOS/Google Chrome Helper( [(](Aperitif( (GPU|Renderer))?|GPU|Renderer)[)])?$")
+(define chrome-crashpad #"^/Applications/Google Chrome[.]app/Contents/Frameworks/Google Chrome Framework[.]framework/Versions/[0-9.]+/Helpers/chrome_crashpad_handler$")
+(define chrome-rendezvous (global-name-regex #"^com[.]google[.]Chrome[.]MachPortRendezvousServer[.][0-9]+$"))
+(allow file-read* file-map-executable (subpath "/Applications/Google Chrome.app"))
+(allow process-exec* (literal chrome-main))
+(with-filter (process-path chrome-main)
+    (allow process-exec* (regex chrome-helper) (regex chrome-crashpad))
+    (allow mach-lookup (global-name "com.apple.coreservices.launchservicesd")
+                       (global-name "com.apple.windowserver.active"))
+    (allow mach-register chrome-rendezvous))
+(with-filter (process-path-regex chrome-helper)
+    (allow mach-lookup chrome-rendezvous))
+; SwiftShader renders in software. The macOS compositor allocates its pixel buffers through IOSurface.
+(with-filter (process-path-regex #"^/Applications/Google Chrome[.]app/Contents/Frameworks/Google Chrome Framework[.]framework/Versions/[0-9.]+/Helpers/Google Chrome Helper [(](Aperitif )?GPU[)][.]app/Contents/MacOS/Google Chrome Helper [(](Aperitif )?GPU[)]$")
+    (allow iokit-open (iokit-user-client-class "IOSurfaceRootUserClient")))

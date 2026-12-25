@@ -1,0 +1,3 @@
+interface:
+  display_name: "投放取数 0.3"
+  short_description: "查企业甲 API 账户、广告与素材报表，读取旧版单元、智擎项目及其素材表现和开关"

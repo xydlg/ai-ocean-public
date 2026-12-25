@@ -1,0 +1,37 @@
+[Unit]
+Description=AI-Ocean 1.01 standalone client data gateway
+Wants=network-online.target
+After=network-online.target ai-ocean-live-room-orgalpha.socket ai-ocean-live-room-orgbravo.socket
+
+[Service]
+Type=exec
+User=ai-ocean-collector
+Group=ai-ocean-collector
+WorkingDirectory=/opt/ai-ocean-data/current
+Environment=HOME=/var/lib/ai-ocean-data
+Environment=AI_OCEAN_DATA_DIR=/var/lib/ai-ocean-data/access
+Environment=AI_OCEAN_COLLECTOR_REPORT_FILE=/run/ai-ocean-data/report.env
+Environment=AI_OCEAN_101_ORDER_TOKEN_FILE=/run/ai-ocean-data/orgbravo-orders.token
+StateDirectory=ai-ocean-data
+StateDirectoryMode=0700
+RuntimeDirectory=ai-ocean-data
+RuntimeDirectoryMode=0700
+LoadCredential=query-token:/etc/oceanengine-core/query/ai.token
+LoadCredential=order-token:/etc/ai-ocean-center/orgbravo-orders.token
+UMask=0077
+ExecStartPre=/usr/bin/python3 -ISB /opt/ai-ocean-data/current/deploy/standalone-data/prepare.py
+ExecStart=/opt/ai-ocean-center/node/bin/node /opt/ai-ocean-data/current/src/distribution/gateway.mjs
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=-/var/lib/ai-ocean-center -/var/lib/ai-ocean-share -/var/lib/ai-ocean-collector
+InaccessiblePaths=-/etc/ai-ocean-collector -/run/ai-ocean-collector
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

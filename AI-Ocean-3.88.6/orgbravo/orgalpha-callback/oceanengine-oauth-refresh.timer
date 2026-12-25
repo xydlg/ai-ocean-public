@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Ocean Engine OAuth grants every 15 minutes
+
+[Timer]
+OnActiveSec=20s
+OnCalendar=*-*-* *:00/15:00
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

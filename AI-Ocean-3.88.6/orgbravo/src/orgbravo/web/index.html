@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业乙 3.88 投放工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23245acc'/%3E%3Cpath d='M8 23V16M16 23V8M24 23V13' fill='none' stroke='white' stroke-width='2.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/insights.css">
+  <link rel="stylesheet" href="/archive.css">
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/strategy.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至工作台</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">乙</span>
+        <span class="brand-name">企业乙 <span>3.88</span></span>
+        <span class="brand-product">投放工作台</span>
+        <span id="demo-label" class="tag tag-warn" hidden>离线演示 · 合成数据</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="connection">
+          <span id="connection-label" class="status-dot" data-tone="neutral" role="status">连接中心中</span>
+          <span id="snapshot-time" class="snapshot-time" hidden></span>
+        </div>
+        <button class="button" id="open-health" type="button" aria-haspopup="dialog">服务状态</button>
+        <button class="button primary" id="refresh" type="button" disabled>请求刷新<span id="refresh-count" class="button-count" hidden></span></button>
+      </div>
+    </div>
+    <nav class="wb-nav" id="workspace-nav" aria-label="工作台导航" hidden>
+      <button type="button" data-page="live" aria-current="page">直播投放</button>
+      <button type="button" data-page="preferences" hidden>主播配置</button>
+      <button type="button" data-page="duty">值班中心</button>
+      <button type="button" data-page="management" hidden>管理中心</button>
+      <span id="workspace-identity" class="wb-identity"></span>
+    </nav>
+  </header>
+
+  <main class="workspace" id="main">
+    <div class="notice" id="connection-notice" hidden>
+      <p id="connection-message"></p>
+      <button class="button" type="button" id="reconnect">重新连接</button>
+    </div>
+    <p class="operation-status" id="operation-status" role="status" hidden></p>
+    <section id="submission-inbox" class="submission-inbox" aria-labelledby="submission-title" hidden>
+      <h2 id="submission-title" role="status">调控回执</h2>
+      <div class="control-list" id="submission-list"></div>
+    </section>
+    <div id="workspace-alerts" class="wb-alerts" hidden>
+      <p role="status" id="workspace-summary"></p>
+      <button type="button" class="button" id="workspace-risk" hidden>查看风险</button>
+      <button type="button" class="button" id="workspace-notices">查看通知</button>
+    </div>
+    <section id="workspace-page" class="panel wb-page" aria-labelledby="workspace-title" hidden>
+      <h1 id="workspace-title" class="sr-only"></h1>
+      <nav id="workspace-subnav" class="wb-subnav" aria-label="中心导航" hidden>
+        <button type="button" data-page="inbox">待处理</button>
+        <button type="button" data-page="safety">风险与接管</button>
+        <button type="button" data-page="settlement">场次核算</button>
+        <button type="button" data-page="diagnostics">服务状态</button>
+        <button type="button" data-page="roster" hidden>订单绑定</button>
+        <button type="button" data-page="team" hidden>投手与权限</button>
+        <button type="button" data-page="maintenance" hidden>系统维护</button>
+        <button type="button" data-page="audit" hidden>操作记录</button>
+        <button type="button" id="workspace-emergency" class="button" hidden>停止全部自动操作</button>
+      </nav>
+      <nav id="workspace-audit-nav" class="wb-subnav wb-audit-nav" aria-label="操作记录分类" hidden>
+        <button type="button" data-page="rosterAudit">订单绑定</button>
+        <button type="button" data-page="teamAudit">投手与权限</button>
+        <button type="button" data-page="safetyAudit">安全与接管</button>
+      </nav>
+      <div id="workspace-content"></div>
+    </section>
+
+    <div id="workspace-live">
+      <p id="room-mode-message" class="form-message" role="status" hidden></p>
+      <section id="live-overview" class="rooms" aria-labelledby="rooms-title">
+        <header class="section-heading overview-heading">
+          <div>
+            <h1 id="rooms-title" tabindex="-1">直播总览</h1>
+            <span class="report-day" id="report-day">北京时间</span>
+          </div>
+          <dl class="overview-summary" aria-label="筛选结果合计" aria-describedby="overview-coverage">
+            <div><dt>在播场次</dt><dd id="overview-living">—</dd></div>
+            <div><dt>核算消耗</dt><dd id="overview-spend">—</dd></div>
+            <div><dt>核算实单</dt><dd id="overview-orders">—</dd></div>
+            <div><dt>实单成本</dt><dd id="overview-cost">—</dd></div>
+          </dl>
+          <div class="archive-access">
+            <button class="button" id="open-learning" hidden type="button" aria-haspopup="dialog" disabled>AI 知识库</button>
+            <button class="button" id="open-archive" type="button" aria-haspopup="dialog" disabled>场次复盘</button>
+            <button class="button primary" id="open-desk" type="button" disabled>进入工作台</button>
+          </div>
+        </header>
+        <div class="room-toolbar">
+          <div class="segmented" role="group" aria-label="场次范围">
+            <button type="button" id="all-rooms" aria-pressed="true">全部场次 <span id="all-count"></span></button>
+            <button type="button" id="watched-rooms" aria-pressed="false">个人关注 <span id="watched-count"></span></button>
+          </div>
+          <span id="overview-coverage" role="status"></span>
+          <div class="room-filters">
+            <label class="search-field">
+              <span class="sr-only">筛选直播场次</span>
+              <input id="room-search" type="search" placeholder="姓名、昵称、抖音号或完整户号" autocomplete="off">
+            </label>
+            <div class="segmented" id="room-status" role="group" aria-label="直播状态">
+              <button type="button" value="LIVING" aria-pressed="false" title="再次点击取消筛选">开播</button>
+              <button type="button" value="END" aria-pressed="false" title="再次点击取消筛选">下播</button>
+            </div>
+            <button class="button" id="open-watch" type="button" aria-haspopup="dialog" disabled>管理关注</button>
+          </div>
+        </div>
+        <div id="room-grid" class="room-grid" role="region" aria-label="直播场次" hidden></div>
+        <p class="empty room-empty" id="room-empty" role="status">正在读取直播场次…</p>
+      </section>
+
+      <section id="live-desk" aria-labelledby="desk-title" hidden>
+        <header class="section-heading desk-heading">
+          <button class="button" id="back-overview" type="button">返回总览</button>
+          <h1 id="desk-title" tabindex="-1">投放工作台</h1>
+          <label class="desk-picker">切换场次
+            <select id="desk-switch" autocomplete="off"></select>
+          </label>
+          <div class="desk-links" hidden>
+            <button class="button" type="button" id="desk-jump-activity" aria-controls="desk-activity">看动态</button>
+            <button class="button" type="button" id="desk-jump-detail" aria-controls="desk-tools">投放明细</button>
+            <button class="button" type="button" id="desk-jump-analysis" aria-haspopup="dialog">GPT 分析</button>
+            <button class="button" type="button" id="desk-fullscreen" aria-pressed="false" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>
+              <span>全屏</span>
+            </button>
+          </div>
+        </header>
+        <div class="desk-board" id="desk-board">
+          <div class="desk-data panel" role="region" aria-label="本场数据" tabindex="0">
+            <div id="desk-room"></div>
+            <section id="room-insights" hidden></section>
+            <details id="desk-readiness" hidden>
+              <summary>整场托管预检<span id="readiness-count"></span><span id="readiness-summary"></span></summary>
+              <p id="readiness-activity" hidden></p>
+              <p class="muted">逐户核对本场数据，时间为距今秒数。数据就绪后仍须核对授权范围、目标和风控。</p>
+              <ul id="readiness-list"></ul>
+            </details>
+            <section id="desk-speed" aria-labelledby="speed-title" hidden>
+              <header class="section-heading">
+                <h2 id="speed-title">消耗速度</h2>
+                <span id="speed-value"></span>
+              </header>
+              <div id="speed-plot"></div>
+            </section>
+            <section id="desk-allocation" aria-labelledby="allocation-title" hidden>
+              <header class="section-heading">
+                <h2 id="allocation-title">分户消耗</h2>
+                <span id="allocation-coverage"></span>
+              </header>
+              <div id="allocation-list"></div>
+            </section>
+          </div>
+          <div class="desk-reserved panel" aria-hidden="true"></div>
+          <section class="desk-activity panel" id="desk-activity" aria-labelledby="activity-title">
+            <header class="desk-activity-heading">
+              <h2 id="activity-title" tabindex="-1">本场动态</h2>
+              <button type="button" id="activity-pending" aria-pressed="false" hidden></button>
+              <span id="activity-source"></span>
+            </header>
+            <div class="activity-filters" role="group" aria-label="筛选本场动态">
+              <button type="button" data-feed="all" aria-pressed="true">全部</button>
+              <button type="button" data-feed="analysis" aria-pressed="false">AI 建议</button>
+              <button type="button" data-feed="managed" aria-pressed="false">AI 调控</button>
+              <button type="button" data-feed="manual" aria-pressed="false">人工操作</button>
+            </div>
+            <p id="activity-notice" role="status" hidden></p>
+            <div id="activity-body" tabindex="0" role="region" aria-label="动态记录">
+              <div id="activity-platform" hidden>
+                <details><summary></summary><p></p></details>
+                <p id="activity-attribution">巨量未标明是否手动操作。人工操作包含来源待核的记录，系统和 API 记录仅在「全部」显示。</p>
+              </div>
+              <ol id="activity-list"></ol>
+              <button type="button" class="text-button" id="activity-more" hidden></button>
+              <p class="activity-empty" id="activity-empty" role="status" hidden></p>
+            </div>
+          </section>
+        </div>
+
+        <div class="desk-tools-heading" hidden>
+          <b>投放与分析</b>
+          <button class="text-button" id="desk-return" type="button">返回大屏 ↑</button>
+        </div>
+        <div class="work-grid" id="desk-tools">
+          <section class="panel detail" aria-labelledby="detail-title">
+            <header class="detail-heading section-heading">
+              <h2 id="detail-title" tabindex="-1">投放明细</h2>
+              <div class="segmented" role="group" aria-label="广告户范围">
+                <button type="button" id="room-accounts" aria-pressed="false" disabled>场次关联户</button>
+                <button type="button" id="all-accounts" aria-pressed="true">全部授权户</button>
+              </div>
+              <div class="detail-tools" id="control-tools" hidden>
+                <div class="detail-access">
+                  <span class="muted">全部授权场次</span>
+                  <span class="tag tag-info" id="managed-only" hidden>管理员 · 仅限按场托管</span>
+                  <span class="tag" id="manual-only" hidden>仅手动调控</span>
+                </div>
+                <button class="button" id="open-history" type="button" aria-haspopup="dialog">调控历史</button>
+                <button class="button" id="open-managed" type="button" aria-haspopup="dialog">托管记录<span class="button-count" id="managed-count" hidden></span></button>
+              </div>
+            </header>
+            <div class="detail-tabs" role="tablist" aria-label="明细类型">
+              <button id="tab-accounts" type="button" role="tab" aria-selected="true" aria-controls="detail-panel" data-tab="accounts">广告户列表</button>
+              <button id="tab-standard" type="button" role="tab" aria-selected="false" aria-controls="detail-panel" tabindex="-1" data-tab="standard">智擎项目</button>
+              <button id="tab-marketing" type="button" role="tab" aria-selected="false" aria-controls="detail-panel" tabindex="-1" data-tab="marketing">标准版单元</button>
+              <button id="tab-materials" type="button" role="tab" aria-selected="false" aria-controls="detail-panel" tabindex="-1" data-tab="materials">素材</button>
+            </div>
+            <div id="detail-panel" role="tabpanel" aria-labelledby="tab-accounts">
+              <div class="account-tools">
+                <label class="search-field" id="account-search-field" hidden>
+                  <span class="sr-only">筛选明细广告户</span>
+                  <input type="search" id="account-search" placeholder="主播、户名、户号或抖音号" autocomplete="off">
+                </label>
+                <span class="muted" id="account-matches" hidden></span>
+                <div id="account-picker" class="account-picker" hidden>
+                  <label for="detail-account">当前广告户</label>
+                  <select id="detail-account"></select>
+                  <span id="detail-account-id" class="entity-id"></span>
+                  <span id="control-access" class="tag" hidden></span>
+                </div>
+              </div>
+              <div class="table-meta">
+                <div id="table-context" class="table-context"><span>北京时间广告户日报</span></div>
+                <span id="account-coverage" class="muted" hidden></span>
+                <button type="button" class="text-button" id="account-spend-toggle" aria-controls="detail-data" aria-expanded="false" hidden></button>
+                <button type="button" class="text-button" id="detail-spend-toggle" aria-controls="detail-data" aria-expanded="false" hidden></button>
+                <button type="button" class="text-button" id="project-task-issues" aria-controls="project-task-review" aria-expanded="false" hidden></button>
+                <span id="table-hint" class="table-hint" hidden>左右滚动查看其余列</span>
+              </div>
+              <div id="project-task-review" class="table-scroll" role="region" aria-label="定向溢价归属核实" tabindex="0" hidden></div>
+              <div id="detail-data" class="table-scroll" role="region" aria-label="投放数据表" tabindex="0" hidden></div>
+              <p id="detail-empty" class="empty">正在读取广告户…</p>
+            </div>
+          </section>
+
+          <section class="panel advisor" aria-labelledby="advisor-title">
+            <div class="section-heading">
+              <h2 id="advisor-title" tabindex="-1">GPT 分析</h2>
+              <span id="gpt-status" class="status-dot" data-tone="neutral" role="status">正在检查</span>
+              <button class="button table-button" id="room-learning" hidden type="button" aria-haspopup="dialog" disabled>AI 知识库</button>
+            </div>
+            <div class="advisor-body">
+              <div class="gpt-actions">
+                <button id="gpt-connect" class="button" type="button" disabled>连接 GPT</button>
+                <button id="gpt-reauthorize" class="button" type="button" aria-describedby="gpt-reauthorize-hint" hidden>重新授权工作空间</button>
+                <button id="gpt-disconnect" class="button" type="button" hidden>断开 GPT</button>
+                <button id="gpt-recheck" class="button" type="button" hidden>检查连接</button>
+                <a id="gpt-login-url" target="_blank" rel="noopener noreferrer" hidden>打开登录页</a>
+              </div>
+              <p id="gpt-reauthorize-hint" class="form-message" hidden>若登录仅限原工作空间，可重新授权。请选用企业乙有权使用的 ChatGPT 账号和工作空间。</p>
+              <p id="gpt-message" class="form-message" role="status" hidden></p>
+              <div class="analysis-scope">
+                <span>分析场次</span>
+                <strong id="analysis-context">请选择直播场次</strong>
+              </div>
+              <button id="analyze" class="button primary" type="button" aria-haspopup="dialog" disabled>开始分析</button>
+              <div id="analysis-output" class="analysis-output" role="status" hidden></div>
+              <div id="analysis-advice" hidden></div>
+              <details id="analysis-references" class="analysis-references" hidden>
+                <summary id="reference-summary">对象对照表</summary>
+                <div id="reference-data" class="reference-data" role="region" aria-label="分析对象对照表" tabindex="0"></div>
+              </details>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="watch-dialog" aria-labelledby="watch-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="watch-title">管理个人关注</h2>
+      <span class="muted" id="watch-total"></span>
+      <button class="button" type="button" data-close="watch-dialog">关闭</button>
+    </header>
+    <div class="dialog-body watch-editor">
+      <label class="search-field">
+        <span class="sr-only">筛选可关注抖音号</span>
+        <input id="watch-search" type="search" placeholder="搜索昵称、抖音号或主播姓名" autocomplete="off">
+      </label>
+      <div class="watch-selection">
+        <span id="watch-count" class="muted" role="status"></span>
+        <button class="button table-button" id="watch-selected" type="button" aria-pressed="false">仅看已选</button>
+        <button class="text-button" id="watch-select-visible" type="button">选择筛选结果</button>
+        <button class="text-button" id="watch-clear" type="button">清空选择</button>
+      </div>
+      <div id="watch-choices" class="watch-choices" role="group" aria-label="可关注抖音号"></div>
+      <p id="watch-message" class="form-message" role="status" hidden></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="watch-remove-all" class="button" type="button" hidden>取消全部关注</button>
+      <button id="watch-save" class="button primary" type="button">保存关注</button>
+    </footer>
+  </dialog>
+
+  <dialog id="learning-dialog" aria-labelledby="learning-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="learning-title" tabindex="-1">AI 知识库</h2>
+      <span id="learning-mode" class="tag"></span>
+      <span id="learning-time" class="muted"></span>
+      <button class="button" id="learning-refresh" type="button">刷新</button>
+      <button class="button" id="learning-close" type="button">关闭</button>
+    </header>
+    <div id="learning-nav" class="detail-tabs" role="tablist" aria-label="知识库页面"></div>
+    <p id="learning-message" class="form-message" role="status" hidden></p>
+    <div id="learning-content" class="dialog-body" role="tabpanel" tabindex="0"></div>
+  </dialog>
+
+  <dialog id="archive-dialog" aria-labelledby="archive-title" aria-describedby="archive-description">
+    <header class="dialog-heading section-heading">
+      <h2 id="archive-title">场次复盘</h2>
+      <span class="tag tag-info" id="archive-mode">只读</span>
+      <button class="button" id="archive-close" type="button">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <div class="archive-controls">
+        <label for="archive-day">下播日</label>
+        <select id="archive-day" autocomplete="off" aria-label="下播日（北京时间）"></select>
+        <button class="button" id="archive-refresh" type="button">重新读取</button>
+        <label class="search-field">
+          <span class="sr-only">按主播、抖音号或完整房间号筛选复盘</span>
+          <input id="archive-search" type="search" placeholder="主播、抖音号或完整房间号" autocomplete="off" maxlength="128" disabled>
+        </label>
+      </div>
+      <p class="form-message" id="archive-description">按北京时间下播日查询最近 30 天。消耗只计已选广告户，实单按主播全场统计。全场消耗覆盖不完整或未知时，实单成本仅供参考。</p>
+      <p id="archive-warning" role="status" hidden>结果已截断，仅列出当日最近 512 场。筛选和合计限于这些场次。</p>
+      <p id="archive-status" class="form-message" role="status"></p>
+      <dl class="archive-summary" id="archive-summary" aria-label="筛选结果合计" hidden>
+        <div><dt>已下播场次</dt><dd id="archive-count"></dd></div>
+        <div><dt>已选户消耗合计</dt><dd id="archive-spend"></dd></div>
+        <div><dt>主播全场实单合计</dt><dd id="archive-orders"></dd></div>
+        <div><dt>实单成本 · 已选户消耗 ÷ 全场实单</dt><dd id="archive-average"></dd></div>
+      </dl>
+      <div class="table-scroll" id="archive-results" role="region" aria-label="下播场次明细" tabindex="0" hidden>
+        <table aria-label="已核实的下播场次">
+          <thead>
+            <tr>
+              <th scope="col">主播 / 抖音号</th>
+              <th scope="col">房间号 / 本场广告户</th>
+              <th scope="col">开播 / 下播时间</th>
+              <th scope="col" class="table-num">已选户消耗</th>
+              <th scope="col" class="table-num">全场实单</th>
+              <th scope="col" class="table-num">实单成本</th>
+            </tr>
+          </thead>
+          <tbody id="archive-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="health-dialog" aria-labelledby="health-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="health-title">服务状态</h2>
+      <button class="button" type="button" data-close="health-dialog">关闭</button>
+    </header>
+    <div class="dialog-body health-body">
+      <dl id="health-local" class="health-entries"></dl>
+      <section id="health-desktop" aria-labelledby="desktop-health-title" hidden>
+        <h3 id="desktop-health-title">API 调控与独立页面核对</h3>
+        <dl id="health-queue" class="health-entries"></dl>
+      </section>
+      <section aria-labelledby="center-health-title">
+        <h3 id="center-health-title">中心与采集</h3>
+        <div id="health-center"></div>
+      </section>
+      <section aria-labelledby="spi-health-title">
+        <h3 id="spi-health-title">SPI 回调</h3>
+        <div id="health-spi"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="preview-dialog" aria-labelledby="preview-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="preview-title">预演启停</h2>
+      <button class="button" type="button" data-close="preview-dialog">关闭</button>
+    </header>
+    <form id="preview-form">
+      <div class="dialog-body preview-body">
+        <p id="preview-object" class="preview-object"></p>
+        <dl id="preview-context" class="health-entries"></dl>
+        <fieldset id="preview-target" class="preview-target">
+          <legend>目标开关</legend>
+          <label><input type="radio" name="enabled" value="true" required>开启</label>
+          <label><input type="radio" name="enabled" value="false" required>关闭</label>
+        </fieldset>
+        <div id="preview-result" class="preview-result" role="status" hidden></div>
+      </div>
+      <footer class="dialog-actions">
+        <button id="preview-submit" class="button primary" type="submit">查看预演</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="inspection-dialog" aria-labelledby="inspection-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="inspection-title">页面核对</h2>
+      <span class="tag tag-info">单次只读</span>
+      <button class="button" type="button" data-close="inspection-dialog">关闭</button>
+    </header>
+    <div class="dialog-body control-body">
+      <dl id="inspection-context" class="health-entries"></dl>
+      <p class="form-message">确认后，本机浏览器将使用已配置的登录身份，在独立工作区读取上述对象一次。核对最长 60 秒，关闭窗口会中止请求。</p>
+      <p class="form-message">本次核对不会改变广告。结果仅在此显示，不用于调控授权、托管、经营统计或 GPT 分析。</p>
+      <p id="inspection-status" class="form-message" role="status" hidden></p>
+      <div id="inspection-result" class="control-body" role="status"></div>
+    </div>
+    <footer class="dialog-actions">
+      <button id="inspection-submit" class="button primary" type="button" disabled>确认使用本机浏览器核对</button>
+      <button id="inspection-done" class="button" type="button" data-close="inspection-dialog" hidden>完成</button>
+    </footer>
+  </dialog>
+
+  <dialog id="operation-dialog" aria-labelledby="operation-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="operation-title">正式调控</h2>
+      <button class="button" type="button" data-close="operation-dialog">关闭</button>
+    </header>
+    <div class="dialog-body control-body">
+      <strong id="operation-object"></strong>
+      <dl id="operation-context" class="health-entries"></dl>
+      <section id="operation-limits" class="growth-caps" hidden>
+        <strong id="operation-limit-title"></strong>
+        <p id="operation-limit-value"></p>
+        <details id="operation-limit-ai">
+          <summary>查看本户 AI 托管额度（需另行授权）</summary>
+          <p id="operation-limit-ai-value"></p>
+        </details>
+      </section>
+      <fieldset id="operation-direction" class="preview-target">
+        <legend>目标开关</legend>
+        <label><input type="radio" id="operation-enable" name="direction" autocomplete="off">开启</label>
+        <label><input type="radio" id="operation-pause" name="direction" autocomplete="off">暂停</label>
+      </fieldset>
+      <label id="operation-percentage" class="control-field" hidden>目标溢价比例（%）
+        <input id="operation-rate" type="text" inputmode="numeric" autocomplete="off" placeholder="工作台支持 5 至 50 的整数">
+      </label>
+      <label id="operation-money" class="control-field" hidden>
+        <span id="operation-amount-label"></span>
+        <input id="operation-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="最多两位小数">
+      </label>
+      <p id="operation-impact" class="control-impact"></p>
+      <div id="operation-receipt" class="control-body" role="status"></div>
+      <div id="operation-consent" class="control-body" hidden>
+        <label class="control-check" id="parent-consent" hidden>
+          <input id="confirm-parent" type="checkbox" autocomplete="off"><span id="parent-impact"></span>
+        </label>
+        <label class="control-check">
+          <input id="confirm-impact" type="checkbox" autocomplete="off">我已核对场次、户号、对象和目标值，授权本次实际调控并接受资金影响。
+        </label>
+      </div>
+      <p class="form-message" id="operation-message" role="status" hidden></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="operation-history" class="button" type="button" hidden>查看调控历史</button>
+      <button id="operation-cancel" class="button" type="button" hidden>取消授权</button>
+      <button id="operation-review" class="button" type="button" hidden>只读复核</button>
+      <button id="operation-prepare" class="button primary" type="button" disabled>核对调控</button>
+      <button id="operation-confirm" class="button primary" type="button" disabled hidden>确认执行</button>
+    </footer>
+  </dialog>
+
+  <dialog id="history-dialog" class="wide-dialog" aria-labelledby="history-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="history-title">调控历史 · 全部授权场次</h2>
+      <button class="button" type="button" data-close="history-dialog">关闭</button>
+    </header>
+    <div class="dialog-body control-body">
+      <div class="control-toolbar">
+        <label class="control-field">历史广告户<select id="history-account"></select></label>
+        <button id="history-refresh" class="button" type="button">刷新历史</button>
+      </div>
+      <p class="form-message">本设备在该广告户的记录按请求号核对。未决请求只读复核，请勿重复提交。</p>
+      <p id="history-message" class="form-message" role="status" hidden></p>
+      <div id="history-list" class="control-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="room-goal-dialog" aria-labelledby="room-goal-title" aria-describedby="room-goal-context room-goal-impact room-goal-schedule">
+    <form id="room-goal-form" autocomplete="off">
+      <header class="dialog-heading section-heading">
+        <h2 id="room-goal-title"></h2>
+      </header>
+      <div class="dialog-body control-body">
+        <p id="room-goal-context" class="form-message"></p>
+        <p id="room-goal-checks" class="form-message" hidden></p>
+        <div class="room-goal-inputs">
+          <label class="control-field">目标实单成本（元/单）
+            <input id="room-goal-cost" type="text" inputmode="decimal" maxlength="64" placeholder="最多两位小数" required autofocus>
+          </label>
+          <label class="control-field">目标出单量（单）
+            <input id="room-goal-orders" type="text" inputmode="numeric" maxlength="64" placeholder="本场总单数" required>
+          </label>
+        </div>
+        <p id="room-goal-impact"></p>
+        <p id="room-goal-schedule" class="form-message">GPT 将分析本场经营数据和广告指标。最晚运行至本场下播，授权到期会提前结束，切回监控可随时停止。</p>
+        <p id="room-goal-message" class="form-message" role="status" hidden></p>
+      </div>
+      <footer class="dialog-actions">
+        <button id="room-goal-cancel" type="button" class="button" data-close="room-goal-dialog">取消</button>
+        <button id="room-goal-start" type="submit" class="button primary" disabled>确定</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="room-stop-dialog" aria-labelledby="room-stop-title" aria-describedby="room-stop-context room-stop-impact">
+    <header class="dialog-heading section-heading">
+      <h2 id="room-stop-title"></h2>
+    </header>
+    <div class="dialog-body control-body">
+      <strong id="room-stop-context"></strong>
+      <p id="room-stop-impact" class="control-impact"></p>
+      <p id="room-stop-message" class="form-message" role="status" hidden></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="room-stop-cancel" type="button" class="button" data-close="room-stop-dialog" autofocus>取消</button>
+      <button id="room-stop-confirm" type="button" class="button primary"></button>
+    </footer>
+  </dialog>
+
+  <dialog id="managed-dialog" class="wide-dialog" aria-labelledby="managed-title">
+    <header class="dialog-heading section-heading">
+      <h2 id="managed-title">托管记录 · 全部授权场次</h2>
+      <button class="button" type="button" data-close="managed-dialog">关闭</button>
+    </header>
+    <div class="dialog-body control-body">
+      <div class="section-heading">
+        <h3>本机托管状态</h3>
+        <button class="button table-button" id="managed-status" type="button">刷新状态</button>
+      </div>
+      <p class="form-message" role="status" id="managed-message" hidden></p>
+      <div id="managed-sessions" class="control-list"></div>
+    </div>
+  </dialog>
+</body>
+</html>

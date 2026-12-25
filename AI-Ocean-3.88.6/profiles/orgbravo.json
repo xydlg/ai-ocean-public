@@ -1,0 +1,7 @@
+{
+  "name": "企业乙",
+  "legalName": "示例乙企业有限公司",
+  "appId": "9000000000000102",
+  "accountModule": "server-config",
+  "dataModule": "ocean-data"
+}

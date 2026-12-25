@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8">
+<style>body{font:16px sans-serif}iconpark-icon{visibility:hidden;cursor:pointer}.setting-item:hover iconpark-icon{visibility:visible}.setting-item span{padding:3px}.oc-title,button{margin:6px}td{padding:4px}</style>
+<div class="navigator-ocean-navigator-user-account-info-description-default">ID：0011</div>
+<div class="oc-promotion-tool-bar"><span>12-07 16:00更新</span><input placeholder="请选择开始日期" value="2026-12-07"><input placeholder="请选择结束日期" value="2026-12-07"></div>
+<div class="common-table-root"><input placeholder="输入项目ID或名称后回车搜索"><div class="ovui-table__body-wrapper"><table><tbody></tbody></table></div></div>
+<div id="project-popover-tel"></div>
+<script>
+const config=JSON.parse(sessionStorage.config||'{}'), data=JSON.parse(sessionStorage.saved||'{}');
+const events=JSON.parse(sessionStorage.events||'[]');window.log=event=>{events.push(event);sessionStorage.events=JSON.stringify(events)};
+const target='007', portal=document.querySelector('#project-popover-tel');
+if(config.header)document.querySelector('.navigator-ocean-navigator-user-account-info-description-default').textContent=config.header;
+if(config.bidColumns){
+  const tr=document.querySelector('table').createTHead().insertRow();
+  for(const label of ['项目名称','投放设置','优化目标','出价方式','出价步长']){
+    const th=document.createElement('th');th.textContent=label;tr.append(th);
+  }
+}
+for(const id of ['7','007','0071']){
+  const row=document.querySelector('tbody').insertRow();
+  row.insertCell().innerHTML='<span class="oc-promotion-product-adinfo-id-wrap">ID：'+id+'</span>';
+  const cell=row.insertCell(), line=(label,text)=>{const el=document.createElement('div');el.className='setting-item';el.innerHTML='<span>'+label+'</span><span>'+text+'</span>';cell.append(el);return el;};
+  for(const [key,label,initial] of [['budget','预算','1500.00'],['bid','出价','45.00']]){
+    const value=data[id+'/'+key]||initial, el=line(label, value+' 元');
+    el.dataset.field=key;
+    const pencil=document.createElement('iconpark-icon');pencil.setAttribute('name','blue-edit');pencil.textContent='✎';if(!config.hidePencil)el.append(pencil);
+    pencil.onclick=()=>open(id,key,el,value);
+  }
+  if(config.showBidFacts!==false){line('优化目标',config.goal||'首次付费');line('出价方式',config.basis||'目标转化出价');line('出价步长',config.step||'0.05 元');}
+  if(config.bidColumns) for(const value of [config.columnGoal||'首次付费',config.columnBasis||'目标转化出价',config.columnStep||'0.05 元']){
+    row.insertCell().textContent=value;
+  }
+  if(config.rowNotice && id===target) {const span=document.createElement('span');span.textContent=config.rowNotice;cell.append(span);}
+}
+if(config.paged){
+  const body=document.querySelector('tbody'), rows=[...body.rows];
+  const pages=[rows[0],rows[2],rows[1]];
+  const pager=document.createElement('div');pager.className='ovui-pagination';
+  const buttons=[1,2,3].map(n=>{const b=document.createElement('button');b.className='ovui-page-turner__item';b.textContent=n;
+    b.onclick=()=>{log('page:'+n);show(n)};pager.append(b);return b;});
+  function show(n){body.replaceChildren(pages[n-1]);buttons.forEach((b,i)=>b.classList.toggle('ovui-page-turner__item--active',i===n-1));}
+  document.querySelector('.common-table-root').append(pager);show(1);
+}
+function open(id,key,line,value){
+  log('open:'+id+'/'+key);
+  const budget=key==='budget', title=budget?'修改项目预算':'项目出价', name=budget?'项目日预算':'项目出价';
+  const groups=(list,val)=>'<div data-auto-id="oc-radio-group">'+list.map(l=>'<span role="radio" class="ovui-radio-item'+(l===val?' ovui-radio-item--checked':'')+'">'+l+'</span>').join('')+'</div>';
+  const el=document.createElement('div');el.className='edit-'+key;
+  el.innerHTML='<div class="oc-title">'+title+'</div>'+(budget?groups(['指定预算','不限预算'],config.budgetMode||'指定预算')+groups(['立即生效','次日生效'],config.effective||'立即生效')+ '<div class="oc-title">'+name+'</div>':(config.noTiming?'':'<div>生效方式：立即生效</div>'))+
+    '<div data-e2e="project_'+key+'_input"><input type="text" placeholder="请输入"><span class="unit">'+(config.unit===undefined?'元':config.unit)+'</span></div><div role="alert"></div><button>取消</button><button>确定</button>';
+  if(config.hint){const hint=document.createElement('div');hint.textContent=config.hint;el.append(hint);}
+  const input=el.querySelector('input');input.value=value;
+  const [cancel,ok]=el.querySelectorAll('button');
+  input.addEventListener('input',()=>{log('fill:'+id+'/'+key);if(config.invalid){ok.disabled=true;el.querySelector('[role="alert"]').textContent='本项目单次调整不能低于7元'}});
+  ok.onclick=()=>{log('commit:'+id+'/'+key);if(!config.ignore){data[id+'/'+key]=input.value;sessionStorage.saved=JSON.stringify(data);}el.remove();};
+  cancel.onclick=()=>{log('discard:'+id+'/'+key);el.remove();};
+  portal.innerHTML='<div class="ovui-popover"></div>';portal.firstElementChild.append(el);
+}
+</script>

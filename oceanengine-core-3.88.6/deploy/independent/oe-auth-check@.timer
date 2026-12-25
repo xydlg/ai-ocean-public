@@ -1,0 +1,11 @@
+[Unit]
+Description=Ocean Engine %i authorization check schedule
+
+[Timer]
+OnActiveSec=90s
+OnUnitInactiveSec=5min
+AccuracySec=3s
+RandomizedDelaySec=5s
+
+[Install]
+WantedBy=timers.target
